@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
-  <title>Kori Samaj Connect — Community &amp; Matrimony App</title>
+  <title>Kori Samaj India — Community, Family &amp; Rishtey</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,21 +21,20 @@
 </head>
 <body class="bg-rose-50/40 text-slate-800 min-h-screen flex flex-col pb-20 sm:pb-6">
 
-  <!-- App Top Header (Maroon/Rose Mobile App Style) -->
+  <!-- Top Header with Left 3-Line Menu Button -->
   <header class="bg-gradient-to-r from-rose-950 via-rose-900 to-pink-800 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-amber-300 text-sm">
-          SC
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <!-- 3-Line Hamburger Menu Button -->
+        <button id="btnOpenDrawer" type="button" aria-label="Open menu" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center font-extrabold text-amber-200 text-xs">
+          🙏
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Kori Samaj Connect</h1>
-            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
-              APK Ready • Dev
-            </span>
-          </div>
-          <p class="text-[11px] text-rose-200">Apka Samaj • Apka Sheher • Family &amp; Rishtey</p>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight">Kori Samaj India</h1>
+          <p class="text-[11px] text-rose-200">स्वागत है • एकता, परिवार और रिश्ते</p>
         </div>
       </div>
 
@@ -50,139 +49,317 @@
         </select>
       </div>
     </div>
-
-    <!-- Desktop Top Nav (Hidden on small mobile where bottom bar takes over) -->
-    <div class="hidden sm:block bg-white/95 text-slate-700 border-b border-rose-100">
-      <nav id="desktopNav" class="max-w-5xl mx-auto px-4 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
-        <button data-tab="home" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="home" class="w-3.5 h-3.5"></i> Home &amp; Matches
-        </button>
-        <button data-tab="directory" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="users" class="w-3.5 h-3.5"></i> Directory
-        </button>
-        <button data-tab="tree" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="git-fork" class="w-3.5 h-3.5"></i> Family Tree
-        </button>
-        <button data-tab="join" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Biodata Join
-        </button>
-        <button data-tab="connectors" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Connectors
-        </button>
-        <button data-tab="news" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="newspaper" class="w-3.5 h-3.5"></i> News
-        </button>
-        <button data-tab="admin" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin
-        </button>
-      </nav>
-    </div>
   </header>
 
-  <!-- Status Notice Strip -->
+  <!-- Left Slide-Out 3-Line Drawer Menu -->
+  <div id="leftDrawerOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs">
+    <aside class="w-72 max-w-[82vw] h-full bg-white shadow-2xl flex flex-col justify-between p-4">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-rose-900 text-amber-300 flex items-center justify-center font-extrabold text-xs">KSI</div>
+            <div>
+              <div class="font-extrabold text-sm text-rose-950">Kori Samaj India</div>
+              <div class="text-[11px] text-slate-500">All Topics &amp; Sections</div>
+            </div>
+          </div>
+          <button id="btnCloseDrawer" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <nav class="space-y-1">
+          <button data-tab="home" class="drawer-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition">
+            <i data-lucide="home" class="w-4 h-4"></i> Home &amp; Samaj Glimpse
+          </button>
+          <button data-tab="matches" class="drawer-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition">
+            <i data-lucide="heart" class="w-4 h-4"></i> Matches &amp; Biodata
+          </button>
+          <button data-tab="directory" class="drawer-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition">
+            <i data-lucide="users" class="w-4 h-4"></i> Community Directory
+          </button>
+          <button data-tab="tree" class="drawer-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition">
+            <i data-lucide="git-fork" class="w-4 h-4"></i> Family Tree
+          </button>
+          <button data-tab="connectors" class="drawer-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i> Social Connectors
+          </button>
+          <button data-tab="admin" class="drawer-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Settings
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-rose-50 border border-rose-100 text-xs text-rose-900 space-y-1">
+        <div class="font-bold">🙏 आपका स्वागत है</div>
+        <p class="text-[11px] text-rose-700">Kori Samaj India — जुड़ें, खोजें और परिवार बढ़ाएं।</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Status Strip -->
   <div id="statusBanner" class="bg-amber-50 border-b border-amber-200 text-amber-950 text-xs">
-    <div class="max-w-5xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
       <div id="statusBannerText" class="flex items-center gap-1.5"></div>
       <div id="statusBannerActions"></div>
     </div>
   </div>
 
-  <!-- Main App Container -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5">
 
-    <!-- TAB 1: HOME & DISCOVER MATCHES (Screenshot-Inspired UI) -->
-    <section id="tab-home" class="tab-panel space-y-5">
-      <!-- WhatsApp Community Banner -->
-      <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-bold text-sm">WA</div>
-          <div>
-            <div class="font-bold text-sm sm:text-base">Join Our WhatsApp Community Now</div>
-            <div class="text-xs text-emerald-100">Connect with verified community members &amp; family directories</div>
+    <!-- TAB 1: HOME (Kori Samaj Glimpse + State/Pincode Search + Right Panel Suvichar & Right-Middle News) -->
+    <section id="tab-home" class="tab-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left / Main Column (8 cols) -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Welcoming Hero Banner (Kori Samaj Glimpse) -->
+          <div class="rounded-3xl bg-gradient-to-br from-rose-900 via-rose-800 to-amber-700 text-white p-5 sm:p-6 shadow-md relative overflow-hidden">
+            <div class="relative z-10 space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-amber-200">
+                🙏 कोरी समाज इंडिया में आपका स्वागत है
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                हमारा समाज, हमारी पहचान — <span class="text-amber-300">एक मंच, पूरा परिवार</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-rose-100 max-w-2xl leading-relaxed">
+                कबीर साहेब और वीरांगना झलकारी बाई की गौरवशाली परंपरा से जुड़ा कोरी समाज का डिजिटल परिवार। अपने राज्य, जिले, तहसील और ग्राम के सदस्यों से जुड़ें, वंशावली बनाएं और योग्य रिश्ते खोजें।
+              </p>
+              <div class="grid grid-cols-3 gap-2.5 pt-2 max-w-md">
+                <div class="rounded-2xl bg-white/15 p-2.5 text-center border border-white/15">
+                  <div id="homeStatMembers" class="text-lg font-extrabold text-amber-300">0</div>
+                  <div class="text-[10px] text-rose-100">Members</div>
+                </div>
+                <div class="rounded-2xl bg-white/15 p-2.5 text-center border border-white/15">
+                  <div id="homeStatMatches" class="text-lg font-extrabold text-amber-300">0</div>
+                  <div class="text-[10px] text-rose-100">Matches</div>
+                </div>
+                <div class="rounded-2xl bg-white/15 p-2.5 text-center border border-white/15">
+                  <div id="homeStatStates" class="text-lg font-extrabold text-amber-300">0</div>
+                  <div class="text-[10px] text-rose-100">States</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" data-tab-jump="matches" class="px-4 py-2 rounded-xl bg-amber-400 text-rose-950 font-extrabold text-xs hover:bg-amber-300 transition">
+                  ♥ Matches &amp; Biodata
+                </button>
+                <button type="button" data-tab-jump="directory" class="px-4 py-2 rounded-xl bg-white/20 text-white border border-white/30 font-bold text-xs hover:bg-white/30 transition">
+                  👥 Explore Directory
+                </button>
+                <button type="button" data-tab-jump="tree" class="px-4 py-2 rounded-xl bg-white/20 text-white border border-white/30 font-bold text-xs hover:bg-white/30 transition">
+                  🌳 Family Tree
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search Your State or By Pincode (Hidden internal options until State chosen) -->
+          <div class="bg-white rounded-3xl border border-rose-100 p-5 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-rose-950">Search Your State or By Pincode</h3>
+              <p class="text-xs text-slate-500">अपना राज्य चुनें या 6-अंकों का पिनकोड डालें — राज्य चुनने के बाद ही अंदर के जिले/तहसील खुलेंगे।</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Search by PIN Code</label>
+                <div class="flex gap-2">
+                  <input id="homePincodeInput" type="text" maxlength="6" placeholder="e.g. 492001" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
+                  <button id="btnHomePinSearch" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">Find</button>
+                </div>
+                <div id="homePinStatus" class="text-[11px] text-emerald-700 mt-1 hidden"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Select State</label>
+                <select id="homeStateSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50"></select>
+              </div>
+            </div>
+
+            <!-- Hidden until State is selected -->
+            <div id="homeInternalFilters" class="hidden pt-3 border-t border-rose-100 space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <select id="homeDistrictSelect" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50"></select>
+                <select id="homeCitySelect" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50"></select>
+                <select id="homeTahsilSelect" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50"></select>
+                <select id="homeGramSelect" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50"></select>
+              </div>
+              <button id="btnHomeViewResults" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition">
+                Show Matching Members in Directory
+              </button>
+            </div>
+          </div>
+
+          <!-- WhatsApp Community Banner -->
+          <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-bold text-sm">WA</div>
+              <div>
+                <div class="font-bold text-sm">Join Kori Samaj WhatsApp Network</div>
+                <div class="text-xs text-emerald-100">Connect pages, channels &amp; community groups</div>
+              </div>
+            </div>
+            <button type="button" data-tab-jump="connectors" class="px-3.5 py-2 rounded-xl bg-white text-emerald-700 font-bold text-xs hover:bg-emerald-50">Open Connectors</button>
           </div>
         </div>
-        <button id="btnBannerToConnectors" type="button" class="px-3.5 py-2 rounded-xl bg-white text-emerald-700 font-bold text-xs hover:bg-emerald-50 transition">
-          Open Connectors
-        </button>
-      </div>
 
-      <!-- Discover Matches / Search Profiles Card -->
-      <div class="bg-white rounded-3xl border border-rose-100 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-rose-950">Discover Matches</h2>
-            <p class="text-xs text-slate-500">Auto-checked by Age &amp; Marital Status (Available for Marriage)</p>
+        <!-- Right Side Panel (4 cols): Suvichar (Top) + Samajik News Updates (Right Middle) -->
+        <aside class="lg:col-span-4 space-y-4">
+          <!-- Daily Suvichar / Thought of the Day -->
+          <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border border-amber-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                ✨ आज का सुविचार (Daily)
+              </span>
+              <span id="suvicharDate" class="text-[10px] font-semibold text-amber-700"></span>
+            </div>
+            <blockquote id="suvicharText" class="text-sm font-semibold text-slate-800 leading-relaxed"></blockquote>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[10px] text-amber-800">Auto-updated daily</span>
+              <a href="https://www.google.com/search?q=aaj+ka+suvichar+in+hindi" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-rose-700 hover:underline">
+                Google Suvichar ↗
+              </a>
+            </div>
           </div>
-          <button id="btnToggleShortlisted" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
-            <i data-lucide="heart" class="w-3.5 h-3.5"></i> <span id="shortlistBtnLabel">Shortlisted (0)</span>
-          </button>
-        </div>
 
-        <!-- Gender Cards -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <button type="button" data-mgender="" class="m-gender-btn py-2.5 px-3 rounded-2xl border text-xs font-bold transition">All</button>
-          <button type="button" data-mgender="Male" class="m-gender-btn py-2.5 px-3 rounded-2xl border text-xs font-bold transition">👨 Male</button>
-          <button type="button" data-mgender="Female" class="m-gender-btn py-2.5 px-3 rounded-2xl border text-xs font-bold transition">👩 Female</button>
-        </div>
-
-        <!-- Age Range + State + Profile ID Search -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Age From</label>
-            <input id="marriageMinAge" type="number" min="18" max="70" value="18" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
+          <!-- Right Middle: Daily Samajik News & Updates -->
+          <div class="bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-rose-950">📰 सामाजिक न्यूज़ व अपडेट्स</h3>
+                <p class="text-[10px] text-slate-400">Daily Samajik News &amp; Community Notices</p>
+              </div>
+              <button id="btnOpenAddNews" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-600 text-white">+ Post</button>
+            </div>
+            <div id="newsList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+            <a href="https://news.google.com/search?q=Kori+Samaj+India" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition">
+              Google पर आज की सामाजिक न्यूज़ देखें ↗
+            </a>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Age To</label>
-            <input id="marriageMaxAge" type="number" min="18" max="70" value="50" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">State</label>
-            <select id="marriageState" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50"></select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Search Profile ID</label>
-            <input id="marriageProfileId" type="text" placeholder="e.g. SC-1001" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
-          </div>
-        </div>
-        <input id="marriageSearch" type="text" placeholder="Search by name, city, or profession..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rose-400" />
-      </div>
-
-      <!-- One Liner Updates / पार्टनर की तलाश -->
-      <div class="bg-white rounded-3xl border border-rose-100 p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-extrabold text-rose-950">One Liners / पार्टनर की तलाश</h3>
-            <p class="text-xs text-slate-500">Express partner needs in one line</p>
-          </div>
-          <button id="btnAddOneLiner" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition">
-            + Post One Liner
-          </button>
-        </div>
-        <div id="oneLinerList" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
-      </div>
-
-      <!-- Matches Grid (2-col mobile / 3-col desktop like screenshots) -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold text-slate-900">Matches For You</h3>
-          <span id="matchesCountLabel" class="text-xs font-medium text-slate-500"></span>
-        </div>
-        <div id="marriageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </aside>
       </div>
     </section>
 
-    <!-- TAB 2: DIRECTORY -->
+    <!-- TAB 2: MATCHES & BIODATA (Combined & Separate from Home) -->
+    <section id="tab-matches" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-rose-950">Matches &amp; Biodata</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Discover eligible matches (auto-checked by Age &amp; Marital Status) or upload Biodata.</p>
+        </div>
+        <button id="btnToggleShortlisted" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+          <i data-lucide="heart" class="w-3.5 h-3.5"></i> <span id="shortlistBtnLabel">Shortlisted (0)</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Discover Matches & One-Liners (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-mgender="" class="m-gender-btn py-2 rounded-xl border text-xs font-bold">All</button>
+              <button type="button" data-mgender="Male" class="m-gender-btn py-2 rounded-xl border text-xs font-bold">👨 Male</button>
+              <button type="button" data-mgender="Female" class="m-gender-btn py-2 rounded-xl border text-xs font-bold">👩 Female</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <input id="marriageMinAge" type="number" min="18" max="70" value="18" placeholder="Min Age" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50" />
+              <input id="marriageMaxAge" type="number" min="18" max="70" value="50" placeholder="Max Age" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50" />
+              <select id="marriageState" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50"></select>
+              <input id="marriageProfileId" type="text" placeholder="ID: KSI-1001" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50" />
+            </div>
+            <input id="marriageSearch" type="text" placeholder="Search name, city, profession..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-slate-50" />
+          </div>
+
+          <!-- One-Liners -->
+          <div class="bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-rose-950">One Liners / पार्टनर की तलाश</h3>
+              <button id="btnAddOneLiner" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-600 text-white">+ Post</button>
+            </div>
+            <div id="oneLinerList" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Available Matches</h3>
+            <span id="matchesCountLabel" class="text-xs text-slate-500"></span>
+          </div>
+          <div id="marriageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Right: Biodata Upload & Registration Column (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-rose-950">📄 Upload Biodata &amp; Register</h3>
+            <button id="btnLoadSampleBiodata" type="button" class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Sample</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-slate-500 mb-1">Biodata Photo</label>
+              <input id="biodataImageInput" type="file" accept="image/*" class="w-full text-[11px] file:mr-1 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-amber-50 file:text-amber-700" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-500 mb-1">Text (.txt)</label>
+              <input id="biodataFileInput" type="file" accept=".txt,text/plain" class="w-full text-[11px] file:mr-1 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-rose-50 file:text-rose-700" />
+            </div>
+          </div>
+          <div id="biodataImgPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
+            <img id="biodataImgPreview" src="" alt="Biodata preview" class="max-h-36 rounded-lg object-contain mx-auto" />
+          </div>
+          <textarea id="biodataRawText" rows="4" placeholder="Paste WhatsApp biodata text here..." class="w-full rounded-xl border border-slate-200 p-2.5 text-xs bg-slate-50"></textarea>
+          <button id="btnParseBiodata" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600">Read Biodata &amp; Auto-Fill</button>
+
+          <form id="joinForm" class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="jName" required type="text" placeholder="Full Name *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jPhone" required type="tel" placeholder="Mobile *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jFather" type="text" placeholder="Father Name (Tree)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <div class="flex gap-1">
+                <input id="jAge" type="number" min="18" max="99" value="25" class="w-14 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
+                <select id="jGender" class="flex-1 rounded-xl border border-slate-200 px-1.5 py-1.5 text-xs bg-white">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <input id="jProfession" type="text" placeholder="Education / Job" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <select id="jMarriage" class="rounded-xl border border-slate-200 px-2 py-1.5 text-xs bg-white">
+                <option value="Looking for Match">Looking for Match</option>
+                <option value="Married">Married</option>
+              </select>
+              <input id="jState" required type="text" placeholder="State *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jDistrict" required type="text" placeholder="District *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jCity" required type="text" placeholder="City *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <div class="flex gap-1">
+                <input id="jTahsil" type="text" placeholder="Tahsil" class="w-1/2 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
+                <input id="jGram" type="text" placeholder="Gram" class="w-1/2 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
+              </div>
+            </div>
+            <div id="joinOtpBox" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span id="otpModeBadge" class="text-[11px] font-bold text-amber-900">Dev Mode: OTP Optional</span>
+                <span id="demoOtpHint" class="text-[11px] font-bold text-emerald-700"></span>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="btnSendOtp" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white">Send OTP</button>
+                <input id="jOtpInput" type="text" maxlength="4" placeholder="OTP (optional)" class="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" />
+              </div>
+            </div>
+            <button id="btnJoinSubmit" type="submit" class="w-full py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Save to Matches &amp; Directory</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DIRECTORY (Hidden internal filters until State selected + Pincode Search) -->
     <section id="tab-directory" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Community Directory</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Search by State, District, City, Tahsil, Gram, Mobile or Profile ID.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Search by PIN Code or select State to unlock District, City, Tahsil &amp; Gram.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnShareDirectory" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">
+        <div class="flex gap-2">
+          <button id="btnShareDirectory" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700">
             <i data-lucide="download" class="w-4 h-4"></i> Export CSV
           </button>
-          <button id="btnOpenAddMember" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm">
+          <button id="btnOpenAddMember" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">
             <i data-lucide="user-plus" class="w-4 h-4"></i> Add Member
           </button>
         </div>
@@ -190,12 +367,20 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Location Filters</span>
-          <button id="btnResetFilters" class="text-xs font-semibold text-rose-600 hover:text-rose-800">Reset all</button>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">State / Pincode Filter</span>
+          <button id="btnResetFilters" class="text-xs font-semibold text-rose-600">Reset</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
-          <input id="filterSearch" type="text" placeholder="Name, phone, or SC-1001" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="filterSearch" type="text" placeholder="Name, mobile, or KSI-1001" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
+          <div class="flex gap-2">
+            <input id="dirPincodeInput" type="text" maxlength="6" placeholder="PIN Code (e.g. 492001)" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
+            <button id="btnDirPinSearch" type="button" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Go</button>
+          </div>
           <select id="filterState" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50"></select>
+        </div>
+
+        <!-- Hidden until State is chosen -->
+        <div id="dirInternalFilters" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
           <select id="filterDistrict" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50"></select>
           <select id="filterCity" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50"></select>
           <select id="filterTahsil" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50"></select>
@@ -207,16 +392,16 @@
       <div id="directoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- TAB 3: FAMILY TREE -->
+    <!-- TAB 4: FAMILY TREE -->
     <section id="tab-tree" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Family &amp; Relation Hierarchy</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Tap <strong>+</strong> on any card to add a relative by Mobile, Profile ID, or Aadhaar.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Tap <strong>+</strong> on any card to link relatives by Mobile, Profile ID, or Aadhaar.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex gap-2">
           <select id="treeFocusSelect" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
-          <button id="btnTreeAddFocused" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm">
+          <button id="btnTreeAddFocused" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">
             <i data-lucide="plus" class="w-4 h-4"></i> Add Relative
           </button>
         </div>
@@ -224,83 +409,11 @@
       <div id="treeCanvas" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm overflow-x-auto"></div>
     </section>
 
-    <!-- TAB 4: BIODATA & OTP JOIN -->
-    <section id="tab-join" class="tab-panel hidden space-y-4">
-      <div>
-        <h2 class="text-xl font-extrabold text-slate-900">Biodata Auto-Fill &amp; Registration</h2>
-        <p class="text-xs sm:text-sm text-slate-500">Upload a biodata photo/text or fill manually. OTP is optional in Developer Mode.</p>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-sm text-slate-900">1. Upload Biodata Photo or Text</h3>
-            <button id="btnLoadSampleBiodata" type="button" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Load Sample</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-1">Biodata Photo / Screenshot</label>
-              <input id="biodataImageInput" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-600 mb-1">Text File (.txt)</label>
-              <input id="biodataFileInput" type="file" accept=".txt,text/plain" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700" />
-            </div>
-          </div>
-          <div id="biodataImgPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-            <img id="biodataImgPreview" src="" alt="Biodata preview" class="max-h-44 rounded-lg object-contain mx-auto" />
-          </div>
-          <textarea id="biodataRawText" rows="6" placeholder="Paste WhatsApp biodata text here..." class="w-full rounded-xl border border-slate-200 p-3 text-xs sm:text-sm bg-slate-50"></textarea>
-          <button id="btnParseBiodata" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700">Read &amp; Auto-Fill Form</button>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <h3 class="font-bold text-sm text-slate-900">2. Review &amp; Save Member</h3>
-          <form id="joinForm" class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input id="jName" required type="text" placeholder="Full Name *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-              <input id="jPhone" required type="tel" placeholder="10-digit Mobile *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-              <input id="jFather" type="text" placeholder="Father / Guardian (Tree)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-              <div class="flex gap-2">
-                <input id="jAge" type="number" min="18" max="99" value="25" class="w-20 rounded-xl border border-slate-200 px-2.5 py-2 text-sm" />
-                <select id="jGender" class="flex-1 rounded-xl border border-slate-200 px-2.5 py-2 text-sm bg-white">
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
-              </div>
-              <input id="jProfession" type="text" placeholder="Education / Profession" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-              <select id="jMarriage" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
-                <option value="Looking for Match">Looking for Match</option>
-                <option value="Married">Married</option>
-              </select>
-              <input id="jState" required type="text" placeholder="State *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-              <input id="jDistrict" required type="text" placeholder="District *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-              <input id="jCity" required type="text" placeholder="City *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-              <div class="flex gap-2">
-                <input id="jTahsil" type="text" placeholder="Tahsil" class="w-1/2 rounded-xl border border-slate-200 px-2.5 py-2 text-sm" />
-                <input id="jGram" type="text" placeholder="Gram" class="w-1/2 rounded-xl border border-slate-200 px-2.5 py-2 text-sm" />
-              </div>
-            </div>
-            <div id="joinOtpBox" class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-              <div class="flex items-center justify-between">
-                <span id="otpModeBadge" class="text-xs font-bold text-amber-900">Developer Mode: OTP Optional</span>
-                <span id="demoOtpHint" class="text-xs font-bold text-emerald-700"></span>
-              </div>
-              <div class="flex gap-2">
-                <button id="btnSendOtp" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Send Demo OTP</button>
-                <input id="jOtpInput" type="text" maxlength="4" placeholder="OTP (optional)" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
-              </div>
-            </div>
-            <button id="btnJoinSubmit" type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700">Add to Directory + Family Tree</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
     <!-- TAB 5: SOCIAL CONNECTORS -->
     <section id="tab-connectors" class="tab-panel hidden space-y-4">
       <div>
         <h2 class="text-xl font-extrabold text-slate-900">WhatsApp, Facebook &amp; Instagram Connectors</h2>
-        <p class="text-xs sm:text-sm text-slate-500">Sync permitted group contacts using Admin's WhatsApp-linked number or share invite links.</p>
+        <p class="text-xs sm:text-sm text-slate-500">Sync permitted group contacts with Admin's WhatsApp number or share invites.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
@@ -313,7 +426,7 @@
             <input id="waGroupPermission" type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-600" />
             <span class="text-[11px] text-emerald-950">Grant permission to copy group contacts into Directory.</span>
           </label>
-          <input id="waInviteLink" type="url" value="https://chat.whatsapp.com/DemoCommunityInvite" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
+          <input id="waInviteLink" type="url" value="https://chat.whatsapp.com/DemoKoriSamajInvite" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
           <div class="flex gap-2">
             <button id="btnSyncWaGroup" class="flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Sync Group</button>
             <button data-share-platform="WhatsApp" class="btn-share-platform px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300">Copy Link</button>
@@ -324,7 +437,7 @@
             <span class="font-bold text-slate-900">Facebook Pages</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Demo</span>
           </div>
-          <input id="fbPageLink" type="url" value="https://facebook.com/KoriSamajConnect" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
+          <input id="fbPageLink" type="url" value="https://facebook.com/KoriSamajIndia" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
           <div class="flex gap-2 pt-2">
             <button data-import-platform="Facebook" class="btn-import-platform flex-1 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Import Contacts</button>
             <button data-share-platform="Facebook" class="btn-share-platform px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300">Copy Link</button>
@@ -335,17 +448,16 @@
             <span class="font-bold text-slate-900">Instagram</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-700">Demo</span>
           </div>
-          <input id="igProfileLink" type="url" value="https://instagram.com/korisamajconnect" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
+          <input id="igProfileLink" type="url" value="https://instagram.com/korisamajindia" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
           <div class="flex gap-2 pt-2">
             <button data-import-platform="Instagram" class="btn-import-platform flex-1 py-2 rounded-xl text-xs font-bold bg-pink-600 text-white">Import Contacts</button>
             <button data-share-platform="Instagram" class="btn-share-platform px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300">Copy Link</button>
           </div>
         </div>
       </div>
-
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-        <h3 class="font-bold text-sm text-slate-900">Quick Bulk Import (Name, Mobile, State, District, City, Tahsil, Gram)</h3>
-        <textarea id="bulkImportText" rows="3" placeholder="Ramesh Verma, 9826012345, Chhattisgarh, Raipur, Raipur, Arang, Bhainsa" class="w-full rounded-xl border border-slate-200 p-2.5 text-xs"></textarea>
+        <h3 class="font-bold text-sm text-slate-900">Bulk Import (Name, Mobile, State, District, City, Tahsil, Gram)</h3>
+        <textarea id="bulkImportText" rows="3" placeholder="Ramesh Kori, 9826012345, Chhattisgarh, Raipur, Raipur, Arang, Bhainsa" class="w-full rounded-xl border border-slate-200 p-2.5 text-xs"></textarea>
         <div class="flex items-center justify-between gap-2">
           <select id="bulkImportPlatform" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
             <option value="WhatsApp">WhatsApp</option>
@@ -357,23 +469,11 @@
       </div>
     </section>
 
-    <!-- TAB 6: NEWS UPDATES -->
-    <section id="tab-news" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-extrabold text-slate-900">News &amp; Community Updates</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Announcements, events &amp; community notices.</p>
-        </div>
-        <button id="btnOpenAddNews" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">+ Post Update</button>
-      </div>
-      <div id="newsList" class="space-y-3"></div>
-    </section>
-
-    <!-- TAB 7: ADMIN SETTINGS -->
+    <!-- TAB 6: ADMIN SETTINGS -->
     <section id="tab-admin" class="tab-panel hidden space-y-4">
       <div>
         <h2 class="text-xl font-extrabold text-slate-900">Admin Settings &amp; Controls</h2>
-        <p class="text-xs sm:text-sm text-slate-500">Manage messaging rules, premium pricing, WhatsApp sync, and OTP mode.</p>
+        <p class="text-xs sm:text-sm text-slate-500">Manage messaging rules, premium rates, WhatsApp sync, and OTP mode.</p>
       </div>
       <div id="adminLockNotice" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs text-rose-800">
         Switch top-right role to <strong>Admin</strong> to edit settings.
@@ -411,38 +511,30 @@
             <span class="text-xs font-semibold">Require Mobile OTP on Join (Live Mode)</span>
             <input id="settingRequireOtp" type="checkbox" class="w-4 h-4 accent-rose-600" />
           </label>
-          <button id="btnSaveAdminSettings" class="w-full py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700">Save Admin Settings</button>
+          <button id="btnSaveAdminSettings" class="w-full py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white">Save Admin Settings</button>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <h3 class="font-bold text-sm text-slate-900">Quick Tools &amp; Data</h3>
-          <button id="btnAdminExport" class="w-full py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-50">Download Directory (CSV)</button>
-          <button id="btnResetDemoData" class="w-full py-2.5 rounded-xl text-xs font-bold border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100">Reset Sample Data</button>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-            <div class="font-bold text-slate-800">Extra Sections:</div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" data-tab-jump="join" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold">Biodata Join</button>
-              <button type="button" data-tab-jump="connectors" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold">Connectors</button>
-              <button type="button" data-tab-jump="news" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold">News</button>
-            </div>
-          </div>
+          <h3 class="font-bold text-sm text-slate-900">Data Controls</h3>
+          <button id="btnAdminExport" class="w-full py-2.5 rounded-xl text-xs font-bold border border-slate-300 text-slate-700">Download Directory (CSV)</button>
+          <button id="btnResetDemoData" class="w-full py-2.5 rounded-xl text-xs font-bold border border-rose-200 text-rose-700 bg-rose-50">Reset Sample Data</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation Bar (Like Screenshots) -->
+  <!-- Mobile Bottom Navigation Bar -->
   <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-rose-100 shadow-lg grid grid-cols-5 py-1.5">
     <button data-tab="home" class="m-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-semibold">
-      <i data-lucide="home" class="w-5 h-5"></i><span>Matches</span>
+      <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
+    </button>
+    <button data-tab="matches" class="m-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+      <i data-lucide="heart" class="w-5 h-5"></i><span>Matches</span>
     </button>
     <button data-tab="directory" class="m-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-semibold">
       <i data-lucide="users" class="w-5 h-5"></i><span>Directory</span>
     </button>
     <button data-tab="tree" class="m-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-semibold">
       <i data-lucide="git-fork" class="w-5 h-5"></i><span>Tree</span>
-    </button>
-    <button data-tab="join" class="m-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-semibold">
-      <i data-lucide="file-plus" class="w-5 h-5"></i><span>Join</span>
     </button>
     <button data-tab="admin" class="m-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-semibold">
       <i data-lucide="shield" class="w-5 h-5"></i><span>Admin</span>
@@ -484,7 +576,7 @@
             <option value="Facebook">Facebook</option>
             <option value="Instagram">Instagram</option>
           </select>
-          <input id="mAge" type="number" min="18" max="99" value="25" placeholder="Age" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <input id="mAge" type="number" min="18" max="99" value="25" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           <select id="mGender" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
             <option value="Male">Male</option>
             <option value="Female">Female</option>
@@ -505,7 +597,7 @@
             <option value="Brother">Brother of</option>
             <option value="Sister">Sister of</option>
           </select>
-          <input id="mRelatedRef" list="relatedMemberSuggestions" type="text" placeholder="Related Member (SC-1001 / Mobile / Aadhaar)" class="sm:col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <input id="mRelatedRef" list="relatedMemberSuggestions" type="text" placeholder="Related Member (KSI-1001 / Mobile / Aadhaar)" class="sm:col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           <datalist id="relatedMemberSuggestions"></datalist>
         </div>
         <div class="grid grid-cols-3 gap-2">
@@ -527,7 +619,7 @@
     </div>
   </div>
 
-  <!-- Profile / Connect Modal (Screenshot-Inspired Detailed View) -->
+  <!-- Connect / Profile Modal -->
   <div id="messageModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -542,7 +634,7 @@
   <div id="newsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <h3 class="text-base font-extrabold text-slate-900">Post Community News</h3>
+        <h3 class="text-base font-extrabold text-slate-900">Post Samajik News</h3>
         <button data-close-modal="newsModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="newsForm" class="space-y-3">
@@ -570,7 +662,7 @@
       </div>
       <form id="oneLinerForm" class="space-y-3">
         <select id="olMemberSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"></select>
-        <textarea id="olText" required rows="2" placeholder="e.g. Good person with understanding nature who believes in family values." class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea>
+        <textarea id="olText" required rows="2" placeholder="e.g. Good person with understanding nature..." class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea>
         <div class="flex justify-end gap-2">
           <button type="button" data-close-modal="oneLinerModal" class="px-4 py-2 rounded-xl text-sm border border-slate-300">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white">Post</button>
@@ -588,19 +680,29 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
+    const DAILY_SUVICHAR = [
+      "संगठन में ही शक्ति है — जब पूरा कोरी समाज एक साथ चलता है, तो हर परिवार मजबूत होता है।",
+      "संस्कार, शिक्षा और सहयोग — यही एक समृद्ध समाज की सबसे मजबूत नींव हैं।",
+      "दूसरों की मदद के लिए बढ़ाया गया हाथ, पूरे समाज को आगे ले जाता है।",
+      "सच्चा संबंध वही है जहाँ सम्मान, विश्वास और परिवार के मूल्य जीवित रहें।",
+      "छोटे-छोटे प्रयास मिलकर समाज में बड़ा बदलाव लाते हैं — आज किसी एक को जोड़ें।",
+      "मेहनत और ईमानदारी हमारी पहचान है, और एकता हमारी ताकत।",
+      "परिवार की जड़ें जितनी गहरी होंगी, आने वाली पीढ़ी उतनी ही ऊँचाई छुएगी।"
+    ];
+
     const DEFAULT_MEMBERS = [
-      { id: 'm1', profileId: 'SC-1001', name: 'Aarav Patel', phone: '9826111201', aadhaar: '412389012345', idVerified: true, dnd: false, hidePhone: false, relationType: 'Son', relatedRef: 'SC-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 27, gender: 'Male', profession: 'Software Engineer', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Looking for an educated, family-oriented partner.', photo: makeAvatar('Aarav Patel', '#4f46e5') },
-      { id: 'm2', profileId: 'SC-1002', name: 'Priya Sahu', phone: '9826222304', aadhaar: '512389012304', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Abhanpur', gram: 'Kendri', platform: 'Instagram', age: 24, gender: 'Female', profession: 'School Teacher', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Simple, caring nature and respects elders.', photo: makeAvatar('Priya Sahu', '#db2777') },
-      { id: 'm3', profileId: 'SC-1003', name: 'Vikram Verma', phone: '9826333409', aadhaar: '612389013409', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Durg', city: 'Bhilai', tahsil: 'Patan', gram: 'Jamgaon', platform: 'Facebook', age: 34, gender: 'Male', profession: 'Agri Business', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Vikram Verma', '#059669') },
-      { id: 'm4', profileId: 'SC-1004', name: 'Neha Deshmukh', phone: '9826444512', aadhaar: '712389014512', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Maharashtra', district: 'Nagpur', city: 'Nagpur', tahsil: 'Kamptee', gram: 'Yerkheda', platform: 'WhatsApp', age: 26, gender: 'Female', profession: 'Pharmacist', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Believe in mutual respect and modern + traditional balance.', photo: makeAvatar('Neha Deshmukh', '#7c3aed') },
-      { id: 'm5', profileId: 'SC-1005', name: 'Rohan Sharma', phone: '9826555618', aadhaar: '812389015618', idVerified: false, dnd: true, hidePhone: false, relationType: '', relatedRef: '', state: 'Madhya Pradesh', district: 'Indore', city: 'Indore', tahsil: 'Mhow', gram: 'Kodariya', platform: 'Direct', age: 29, gender: 'Male', profession: 'Chartered Accountant', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: '', photo: makeAvatar('Rohan Sharma', '#0284c7') },
-      { id: 'm7', profileId: 'SC-1007', name: 'Mahesh Patel', phone: '9826111000', aadhaar: '412389010001', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 54, gender: 'Male', profession: 'Farmer & Elder', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Mahesh Patel', '#1e40af') },
-      { id: 'm8', profileId: 'SC-1008', name: 'Kavita Patel', phone: '9826111002', aadhaar: '412389010002', idVerified: true, dnd: true, hidePhone: true, relationType: 'Spouse', relatedRef: 'SC-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 50, gender: 'Female', profession: 'Homemaker', marriageStatus: 'Married', isPremium: false, oneLiner: '', photo: makeAvatar('Kavita Patel', '#be185d') }
+      { id: 'm1', profileId: 'KSI-1001', name: 'Aarav Kori', phone: '9826111201', aadhaar: '412389012345', idVerified: true, dnd: false, hidePhone: false, relationType: 'Son', relatedRef: 'KSI-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 27, gender: 'Male', profession: 'Software Engineer', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Looking for an educated, family-oriented partner.', photo: makeAvatar('Aarav Kori', '#be123c') },
+      { id: 'm2', profileId: 'KSI-1002', name: 'Priya Verma', phone: '9826222304', aadhaar: '512389012304', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Abhanpur', gram: 'Kendri', platform: 'Instagram', age: 24, gender: 'Female', profession: 'School Teacher', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Simple, caring nature and respects elders.', photo: makeAvatar('Priya Verma', '#db2777') },
+      { id: 'm3', profileId: 'KSI-1003', name: 'Vikram Mahour', phone: '9826333409', aadhaar: '612389013409', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Durg', city: 'Bhilai', tahsil: 'Patan', gram: 'Jamgaon', platform: 'Facebook', age: 34, gender: 'Male', profession: 'Agri Business', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Vikram Mahour', '#059669') },
+      { id: 'm4', profileId: 'KSI-1004', name: 'Neha Shakya', phone: '9826444512', aadhaar: '712389014512', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Madhya Pradesh', district: 'Gwalior', city: 'Gwalior', tahsil: 'Gwalior', gram: 'Morar', platform: 'WhatsApp', age: 26, gender: 'Female', profession: 'Pharmacist', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Believe in mutual respect and family values.', photo: makeAvatar('Neha Shakya', '#7c3aed') },
+      { id: 'm5', profileId: 'KSI-1005', name: 'Rohan Panthi', phone: '9826555618', aadhaar: '812389015618', idVerified: false, dnd: true, hidePhone: false, relationType: '', relatedRef: '', state: 'Uttar Pradesh', district: 'Lucknow', city: 'Lucknow', tahsil: 'Mohanlalganj', gram: 'Gosainganj', platform: 'Direct', age: 29, gender: 'Male', profession: 'Chartered Accountant', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: '', photo: makeAvatar('Rohan Panthi', '#0284c7') },
+      { id: 'm7', profileId: 'KSI-1007', name: 'Mahesh Kori', phone: '9826111000', aadhaar: '412389010001', idVerified: true, dnd: false, hidePhone: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 54, gender: 'Male', profession: 'Farmer & Elder', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Mahesh Kori', '#1e40af') },
+      { id: 'm8', profileId: 'KSI-1008', name: 'Kavita Kori', phone: '9826111002', aadhaar: '412389010002', idVerified: true, dnd: true, hidePhone: true, relationType: 'Spouse', relatedRef: 'KSI-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 50, gender: 'Female', profession: 'Homemaker', marriageStatus: 'Married', isPremium: false, oneLiner: '', photo: makeAvatar('Kavita Kori', '#be185d') }
     ];
 
     const DEFAULT_NEWS = [
-      { id: 'n1', title: 'Annual Community Meet & Directory Drive — Raipur', category: 'Event', date: '2026-12-06', body: 'All district and tahsil coordinators are invited to verify local gram contacts and update family trees.' },
-      { id: 'n2', title: 'WhatsApp & Biodata Auto-Fill Live in Dev Mode', category: 'Notice', date: '2026-12-05', body: 'Upload biodata details without OTP during Developer Mode to build the community directory faster.' }
+      { id: 'n1', title: 'कोरी समाज परिचय सम्मेलन व डायरेक्टरी अभियान', category: 'Event', date: new Date().toISOString().slice(0, 10), body: 'सभी जिला और तहसील समन्वयकों से अनुरोध है कि अपने ग्राम के परिवारों को डिजिटल डायरेक्टरी से जोड़ें।' },
+      { id: 'n2', title: 'शिक्षा व रोजगार सहायता प्रकोष्ठ की नई पहल', category: 'Notice', date: new Date().toISOString().slice(0, 10), body: 'युवाओं के मार्गदर्शन और विवाह परिचय के लिए पिनकोड-आधारित सर्च अब लाइव है।' }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -613,7 +715,7 @@
       requireOtpForJoin: false
     };
 
-    const STORAGE_KEY = 'samajconnect_v2_state';
+    const STORAGE_KEY = 'korisamaj_india_v3_state';
     let state = {
       role: 'admin',
       activeTab: 'home',
@@ -648,12 +750,8 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          role: state.role,
-          members: state.members,
-          news: state.news,
-          settings: state.settings,
-          shortlistedIds: state.shortlistedIds,
-          interestedIds: state.interestedIds
+          role: state.role, members: state.members, news: state.news, settings: state.settings,
+          shortlistedIds: state.shortlistedIds, interestedIds: state.interestedIds
         }));
       } catch (e) {}
     }
@@ -673,73 +771,158 @@
       return age >= minLegal && m.marriageStatus !== 'Married';
     }
 
+    function openDrawer() { document.getElementById('leftDrawerOverlay').classList.remove('hidden'); }
+    function closeDrawer() { document.getElementById('leftDrawerOverlay').classList.add('hidden'); }
+
     function switchTab(tabId) {
       state.activeTab = tabId;
+      closeDrawer();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tabId).classList.remove('hidden');
-      document.querySelectorAll('.nav-tab').forEach(btn => {
+      document.querySelectorAll('.drawer-tab').forEach(btn => {
         const active = btn.dataset.tab === tabId;
-        btn.className = 'nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ' +
-          (active ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-rose-50 hover:text-rose-700');
+        btn.className = 'drawer-tab w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left transition ' +
+          (active ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-700 hover:bg-rose-50 hover:text-rose-700');
       });
       document.querySelectorAll('.m-nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tabId;
         btn.className = 'm-nav-tab flex flex-col items-center gap-0.5 text-[10px] font-semibold ' +
           (active ? 'text-rose-600' : 'text-slate-500');
       });
-      if (tabId === 'home') renderMarriage();
+      if (tabId === 'home') renderHome();
+      if (tabId === 'matches') renderMarriage();
       if (tabId === 'directory') renderDirectory();
       if (tabId === 'tree') renderTree();
-      if (tabId === 'news') renderNews();
       if (tabId === 'admin') renderAdmin();
     }
 
     function renderStatusBanner() {
-      const bannerText = document.getElementById('statusBannerText');
-      const bannerActions = document.getElementById('statusBannerActions');
       const s = state.settings;
-      let msg = !s.allowMessaging ? 'Direct messaging paused by Admin.'
+      const msg = !s.allowMessaging ? 'Direct messaging paused by Admin.'
         : s.premiumOnlyMessaging ? `Messaging: <strong>Premium Only</strong> (₹${s.premiumRate}/${s.premiumCycle})`
         : 'Messaging open to all members.';
-      bannerText.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i><span>${msg}</span>`;
-      bannerActions.innerHTML = state.role === 'free' && s.allowMessaging && s.premiumOnlyMessaging
-        ? `<button id="btnQuickUpgrade" class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">Upgrade (Demo)</button>`
-        : '';
+      document.getElementById('statusBannerText').innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i><span>${msg}</span>`;
+      document.getElementById('statusBannerActions').innerHTML = state.role === 'free' && s.allowMessaging && s.premiumOnlyMessaging
+        ? `<button id="btnQuickUpgrade" class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">Upgrade (Demo)</button>` : '';
       const upg = document.getElementById('btnQuickUpgrade');
-      if (upg) upg.addEventListener('click', () => {
-        state.role = 'premium';
-        document.getElementById('roleSelector').value = 'premium';
-        saveState();
-        renderAll();
-        showToast('Switched to Premium preview!');
-      });
+      if (upg) upg.addEventListener('click', () => { state.role = 'premium'; document.getElementById('roleSelector').value = 'premium'; saveState(); renderAll(); showToast('Switched to Premium preview!'); });
       lucide.createIcons();
     }
 
-    function uniqueVals(list, key) {
-      return [...new Set(list.map(m => m[key]).filter(Boolean))].sort();
-    }
+    function uniqueVals(list, key) { return [...new Set(list.map(m => m[key]).filter(Boolean))].sort(); }
     function populateSelect(id, options, placeholder, keepVal) {
       const sel = document.getElementById(id);
       const prev = keepVal !== undefined ? keepVal : sel.value;
-      sel.innerHTML = `<option value="">All ${placeholder}</option>` + options.map(v => `<option value="${v}">${v}</option>`).join('');
+      sel.innerHTML = `<option value="">${placeholder}</option>` + options.map(v => `<option value="${v}">${v}</option>`).join('');
       sel.value = options.includes(prev) ? prev : '';
     }
 
+    // ---------- HOME (Stats, Daily Suvichar, Right-Middle News, State/Pincode Search) ----------
+    function renderHome() {
+      document.getElementById('homeStatMembers').textContent = state.members.length;
+      document.getElementById('homeStatMatches').textContent = state.members.filter(isAvailableForMarriage).length;
+      document.getElementById('homeStatStates').textContent = uniqueVals(state.members, 'state').length;
+
+      // Daily Suvichar seeded by day of year
+      const now = new Date();
+      const dayIndex = Math.floor(now.getTime() / 86400000) % DAILY_SUVICHAR.length;
+      document.getElementById('suvicharDate').textContent = now.toISOString().slice(0, 10);
+      document.getElementById('suvicharText').textContent = `"${DAILY_SUVICHAR[dayIndex]}"`;
+
+      // Right Middle News
+      document.getElementById('btnOpenAddNews').classList.toggle('hidden', state.role !== 'admin');
+      document.getElementById('newsList').innerHTML = state.news.map(n => `
+        <article class="rounded-2xl border border-slate-100 bg-slate-50 p-3 space-y-1">
+          <div class="flex justify-between items-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">${n.category}</span>
+            <span class="text-[10px] text-slate-400">${n.date}</span>
+          </div>
+          <h4 class="font-bold text-slate-900 text-xs">${n.title}</h4>
+          <p class="text-[11px] text-slate-600 leading-relaxed">${n.body}</p>
+        </article>`).join('');
+
+      updateHomeCascade();
+    }
+
+    function updateHomeCascade() {
+      const hs = document.getElementById('homeStateSelect').value;
+      populateSelect('homeStateSelect', uniqueVals(state.members, 'state'), 'Select State...', hs);
+      const wrap = document.getElementById('homeInternalFilters');
+      if (!hs) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const byS = state.members.filter(m => m.state === hs);
+      const hd = document.getElementById('homeDistrictSelect').value;
+      populateSelect('homeDistrictSelect', uniqueVals(byS, 'district'), 'All Districts', hd);
+      const byD = hd ? byS.filter(m => m.district === hd) : byS;
+      const hc = document.getElementById('homeCitySelect').value;
+      populateSelect('homeCitySelect', uniqueVals(byD, 'city'), 'All Cities', hc);
+      const byC = hc ? byD.filter(m => m.city === hc) : byD;
+      const ht = document.getElementById('homeTahsilSelect').value;
+      populateSelect('homeTahsilSelect', uniqueVals(byC, 'tahsil'), 'All Tahsils', ht);
+      const byT = ht ? byC.filter(m => m.tahsil === ht) : byC;
+      populateSelect('homeGramSelect', uniqueVals(byT, 'gram'), 'All Grams');
+    }
+
+    async function lookupPincode(pin, targetStateId, statusId) {
+      const clean = pin.trim();
+      if (!/^\d{6}$/.test(clean)) { showToast('Enter a valid 6-digit PIN Code.'); return; }
+      const stEl = statusId ? document.getElementById(statusId) : null;
+      if (stEl) { stEl.textContent = 'Checking PIN Code...'; stEl.classList.remove('hidden'); }
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`);
+        const data = await res.json();
+        if (Array.isArray(data) && data[0] && data[0].Status === 'Success' && data[0].PostOffice.length) {
+          const po = data[0].PostOffice[0];
+          const stateName = po.State;
+          const sel = document.getElementById(targetStateId);
+          if ([...sel.options].some(o => o.value === stateName)) {
+            sel.value = stateName;
+          } else {
+            const opt = document.createElement('option');
+            opt.value = stateName; opt.textContent = stateName;
+            sel.appendChild(opt);
+            sel.value = stateName;
+          }
+          if (stEl) stEl.textContent = `Found: ${po.District}, ${stateName}`;
+          updateHomeCascade();
+          updateLocationDropdowns();
+          renderDirectory();
+          showToast(`PIN ${clean}: ${po.District}, ${stateName}`);
+          return;
+        }
+      } catch (e) {}
+      if (stEl) stEl.textContent = 'Offline/demo mode: select State manually.';
+      showToast('Select State manually from the dropdown.');
+    }
+
+    // ---------- DIRECTORY (Hidden internal filters until State selected) ----------
     function updateLocationDropdowns() {
       const fState = document.getElementById('filterState').value;
+      populateSelect('filterState', uniqueVals(state.members, 'state'), 'Select State...', fState);
+      const wrap = document.getElementById('dirInternalFilters');
+      if (!fState) {
+        wrap.classList.add('hidden');
+        document.getElementById('filterDistrict').value = '';
+        document.getElementById('filterCity').value = '';
+        document.getElementById('filterTahsil').value = '';
+        document.getElementById('filterGram').value = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const byState = state.members.filter(m => m.state === fState);
       const fDistrict = document.getElementById('filterDistrict').value;
-      const fCity = document.getElementById('filterCity').value;
-      const fTahsil = document.getElementById('filterTahsil').value;
-      populateSelect('filterState', uniqueVals(state.members, 'state'), 'States', fState);
-      const byState = fState ? state.members.filter(m => m.state === fState) : state.members;
-      populateSelect('filterDistrict', uniqueVals(byState, 'district'), 'Districts', fDistrict);
+      populateSelect('filterDistrict', uniqueVals(byState, 'district'), 'All Districts', fDistrict);
       const byDistrict = fDistrict ? byState.filter(m => m.district === fDistrict) : byState;
-      populateSelect('filterCity', uniqueVals(byDistrict, 'city'), 'Cities', fCity);
+      const fCity = document.getElementById('filterCity').value;
+      populateSelect('filterCity', uniqueVals(byDistrict, 'city'), 'All Cities', fCity);
       const byCity = fCity ? byDistrict.filter(m => m.city === fCity) : byDistrict;
-      populateSelect('filterTahsil', uniqueVals(byCity, 'tahsil'), 'Tahsils', fTahsil);
+      const fTahsil = document.getElementById('filterTahsil').value;
+      populateSelect('filterTahsil', uniqueVals(byCity, 'tahsil'), 'All Tahsils', fTahsil);
       const byTahsil = fTahsil ? byCity.filter(m => m.tahsil === fTahsil) : byCity;
-      populateSelect('filterGram', uniqueVals(byTahsil, 'gram'), 'Grams');
+      populateSelect('filterGram', uniqueVals(byTahsil, 'gram'), 'All Grams');
     }
 
     function getFilteredMembers() {
@@ -772,13 +955,13 @@
       }
       const canEdit = state.role === 'admin';
       grid.innerHTML = list.map(m => {
-        const pid = m.profileId || ('SC-' + m.id.slice(-4).toUpperCase());
+        const pid = m.profileId || ('KSI-' + m.id.slice(-4).toUpperCase());
         const avail = isAvailableForMarriage(m);
         const phoneStr = m.hidePhone ? '+91 ••••••' + (m.phone || '').slice(-4) : '+91 ' + m.phone;
         return `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-2.5">
           <div class="flex items-start gap-3">
-            <img src="${m.photo || makeAvatar(m.name, '#be123c')}" alt="${m.name}" class="w-13 h-13 w-12 h-12 rounded-full object-cover border border-rose-100 shrink-0" />
+            <img src="${m.photo || makeAvatar(m.name, '#be123c')}" alt="${m.name}" class="w-12 h-12 rounded-full object-cover border border-rose-100 shrink-0" />
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${pid}</span>
@@ -810,34 +993,33 @@
       grid.querySelectorAll('.btn-edit-member').forEach(b => b.addEventListener('click', () => openMemberModal(b.dataset.editId)));
     }
 
+    // ---------- MATCHES & BIODATA ----------
     function renderMarriage() {
       document.querySelectorAll('.m-gender-btn').forEach(btn => {
         const active = btn.dataset.mgender === state.marriageGenderFilter;
-        btn.className = 'm-gender-btn py-2.5 px-3 rounded-2xl border text-xs font-bold transition ' +
-          (active ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-rose-300');
+        btn.className = 'm-gender-btn py-2 rounded-xl border text-xs font-bold transition ' +
+          (active ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-700 border-slate-200');
       });
 
       const marriagePool = state.members.filter(isAvailableForMarriage);
       const mStateSel = document.getElementById('marriageState');
-      populateSelect('marriageState', uniqueVals(marriagePool, 'state'), 'States', mStateSel.value);
+      populateSelect('marriageState', uniqueVals(marriagePool, 'state'), 'All States', mStateSel.value);
       document.getElementById('shortlistBtnLabel').textContent = `Shortlisted (${state.shortlistedIds.length})`;
 
-      // One-Liner Updates
       const olPool = marriagePool.filter(m => m.oneLiner);
       const olWrap = document.getElementById('oneLinerList');
       olWrap.innerHTML = olPool.length ? olPool.map(m => `
-        <div class="min-w-[250px] max-w-[270px] rounded-2xl border border-rose-100 bg-rose-50/40 p-3 space-y-2 shrink-0">
+        <div class="min-w-[230px] max-w-[240px] rounded-2xl border border-rose-100 bg-rose-50/40 p-2.5 space-y-1.5 shrink-0">
           <div class="flex items-center gap-2">
-            <img src="${m.photo}" alt="${m.name}" class="w-9 h-9 rounded-full object-cover" />
+            <img src="${m.photo}" alt="${m.name}" class="w-8 h-8 rounded-full object-cover" />
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-900 truncate">${m.name}</div>
               <div class="text-[10px] text-rose-700 font-semibold">${m.profileId} • ${m.age} yrs</div>
             </div>
           </div>
-          <p class="text-xs text-slate-700 italic line-clamp-2">"${m.oneLiner}"</p>
-          <button data-connect-id="${m.id}" class="btn-ol-connect w-full py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-bold">View &amp; Connect</button>
-        </div>
-      `).join('') : '<div class="text-xs text-slate-400">No one-liners posted yet.</div>';
+          <p class="text-[11px] text-slate-700 italic line-clamp-2">"${m.oneLiner}"</p>
+          <button data-connect-id="${m.id}" class="btn-ol-connect w-full py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Connect</button>
+        </div>`).join('') : '<div class="text-xs text-slate-400">No one-liners yet.</div>';
       olWrap.querySelectorAll('.btn-ol-connect').forEach(b => b.addEventListener('click', () => openConnectModal(b.dataset.connectId)));
 
       const minAge = parseInt(document.getElementById('marriageMinAge').value, 10) || 18;
@@ -860,36 +1042,36 @@
       document.getElementById('matchesCountLabel').textContent = `${filtered.length} profile(s)`;
       const grid = document.getElementById('marriageGrid');
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No matching profiles found.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">No matching profiles found.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(m => {
-        const pid = m.profileId || ('SC-' + m.id.slice(-4).toUpperCase());
+        const pid = m.profileId || ('KSI-' + m.id.slice(-4).toUpperCase());
         const isShort = state.shortlistedIds.includes(m.id);
         const isSent = state.interestedIds.includes(m.id);
         return `
-        <div class="bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-3">
+        <div class="bg-white rounded-3xl border border-rose-100 p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">${pid}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Available for Marriage</span>
           </div>
-          <div class="flex items-center gap-3">
-            <img src="${m.photo}" alt="${m.name}" class="w-14 h-14 rounded-2xl object-cover border border-rose-100" />
+          <div class="flex items-center gap-2.5">
+            <img src="${m.photo}" alt="${m.name}" class="w-12 h-12 rounded-2xl object-cover border border-rose-100" />
             <div class="min-w-0 flex-1">
               <h4 class="font-extrabold text-slate-900 text-sm truncate">${m.name} ${m.idVerified ? '<span class="text-emerald-600">✓</span>' : ''}</h4>
               <p class="text-xs font-semibold text-rose-600">${m.age} Yrs • ${m.city}</p>
-              <p class="text-[11px] text-slate-500 truncate">${m.profession || 'Community Member'}</p>
+              <p class="text-[11px] text-slate-500 truncate">${m.profession || 'Member'}</p>
             </div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button data-short-id="${m.id}" class="btn-shortlist px-2.5 py-2 rounded-xl text-[11px] font-bold border ${isShort ? 'bg-rose-50 border-rose-300 text-rose-700' : 'border-slate-200 text-slate-600'}">
-              ${isShort ? '♥ Saved' : '♡ Save'}
+            <button data-short-id="${m.id}" class="btn-shortlist px-2 py-1.5 rounded-xl text-[11px] font-bold border ${isShort ? 'bg-rose-50 border-rose-300 text-rose-700' : 'border-slate-200 text-slate-600'}">
+              ${isShort ? '♥' : '♡'}
             </button>
-            <button data-int-id="${m.id}" class="btn-interest px-2.5 py-2 rounded-xl text-[11px] font-bold border ${isSent ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'border-rose-200 text-rose-700'}">
+            <button data-int-id="${m.id}" class="btn-interest px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${isSent ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'border-rose-200 text-rose-700'}">
               ${isSent ? '✓ Sent' : 'Interest'}
             </button>
-            <button data-msg-id="${m.id}" class="btn-marriage-msg flex-1 py-2 rounded-xl text-[11px] font-bold ${m.dnd ? 'bg-slate-200 text-slate-600' : 'bg-rose-600 text-white hover:bg-rose-700'}">
+            <button data-msg-id="${m.id}" class="btn-marriage-msg flex-1 py-1.5 rounded-xl text-[11px] font-bold ${m.dnd ? 'bg-slate-200 text-slate-600' : 'bg-rose-600 text-white'}">
               ${m.dnd ? 'DND' : 'Connect'}
             </button>
           </div>
@@ -899,15 +1081,12 @@
       grid.querySelectorAll('.btn-shortlist').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.shortId;
         state.shortlistedIds = state.shortlistedIds.includes(id) ? state.shortlistedIds.filter(x => x !== id) : [...state.shortlistedIds, id];
-        saveState();
-        renderMarriage();
+        saveState(); renderMarriage();
       }));
       grid.querySelectorAll('.btn-interest').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.intId;
         if (!state.interestedIds.includes(id)) state.interestedIds.push(id);
-        saveState();
-        renderMarriage();
-        showToast('Interest sent!');
+        saveState(); renderMarriage(); showToast('Interest sent!');
       }));
       grid.querySelectorAll('.btn-marriage-msg').forEach(b => b.addEventListener('click', () => openConnectModal(b.dataset.msgId)));
     }
@@ -916,7 +1095,7 @@
       const m = state.members.find(x => x.id === memberId);
       if (!m) return;
       const modal = document.getElementById('messageModal');
-      const pid = m.profileId || ('SC-' + m.id.slice(-4).toUpperCase());
+      const pid = m.profileId || ('KSI-' + m.id.slice(-4).toUpperCase());
       document.getElementById('msgModalTitle').textContent = `${m.name} (${pid})`;
       const body = document.getElementById('msgModalBody');
       const s = state.settings;
@@ -926,28 +1105,23 @@
           <div class="font-bold">🌙 DND Mode Active</div>
           <p class="text-xs text-slate-600">${m.name} has paused direct calls and messages for privacy.</p>
         </div>`;
-        modal.classList.remove('hidden');
-        return;
+        modal.classList.remove('hidden'); return;
       }
-
       if (!s.allowMessaging && state.role !== 'admin') {
         body.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800">Messaging paused by Admin.</div>`;
-        modal.classList.remove('hidden');
-        return;
+        modal.classList.remove('hidden'); return;
       }
-
       if (s.premiumOnlyMessaging && state.role === 'free') {
         body.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 text-sm text-amber-900">
           <p class="font-bold">Premium Required to Call / Message</p>
-          <p class="text-xs">Current rate: <strong>₹${s.premiumRate} / ${s.premiumCycle}</strong></p>
+          <p class="text-xs">Rate: <strong>₹${s.premiumRate} / ${s.premiumCycle}</strong></p>
           <button id="btnModalUpgrade" class="w-full py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Switch to Premium Preview</button>
         </div>`;
         setTimeout(() => {
           const b = document.getElementById('btnModalUpgrade');
           if (b) b.addEventListener('click', () => { state.role = 'premium'; document.getElementById('roleSelector').value = 'premium'; saveState(); renderAll(); openConnectModal(memberId); });
         }, 0);
-        modal.classList.remove('hidden');
-        return;
+        modal.classList.remove('hidden'); return;
       }
 
       const phoneStr = m.hidePhone ? 'Hidden by Privacy' : '+91 ' + m.phone;
@@ -980,8 +1154,7 @@
         document.getElementById('btnSendDm').addEventListener('click', () => {
           const txt = document.getElementById('dmInput').value.trim();
           if (!txt) { showToast('Enter a message first.'); return; }
-          closeModal('messageModal');
-          showToast(`Message sent to ${m.name}!`);
+          closeModal('messageModal'); showToast(`Message sent to ${m.name}!`);
         });
         body.querySelectorAll('[data-close-modal]').forEach(el => el.addEventListener('click', () => closeModal(el.dataset.closeModal)));
       }, 0);
@@ -993,11 +1166,8 @@
       if (!ref) return null;
       const clean = ref.trim().toLowerCase();
       return state.members.find(m =>
-        m.id === ref ||
-        (m.profileId && m.profileId.toLowerCase() === clean) ||
-        m.phone === ref.trim() ||
-        (m.aadhaar && m.aadhaar === ref.trim()) ||
-        m.name.toLowerCase() === clean
+        m.id === ref || (m.profileId && m.profileId.toLowerCase() === clean) ||
+        m.phone === ref.trim() || (m.aadhaar && m.aadhaar === ref.trim()) || m.name.toLowerCase() === clean
       ) || null;
     }
 
@@ -1017,8 +1187,7 @@
             </div>
           </div>
           <div class="mt-2 pt-1.5 border-t border-slate-100 text-[10px] text-slate-500 flex justify-between">
-            <span>${uid}</span>
-            <span>Age ${m.age}</span>
+            <span>${uid}</span><span>Age ${m.age}</span>
           </div>
         </div>`;
     }
@@ -1082,19 +1251,6 @@
       document.getElementById('mRelatedRef').value = base.profileId || base.phone;
     }
 
-    function renderNews() {
-      document.getElementById('btnOpenAddNews').classList.toggle('hidden', state.role !== 'admin');
-      document.getElementById('newsList').innerHTML = state.news.map(n => `
-        <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-1.5">
-          <div class="flex justify-between items-center">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700">${n.category}</span>
-            <span class="text-xs text-slate-400">${n.date}</span>
-          </div>
-          <h3 class="font-bold text-slate-900 text-sm">${n.title}</h3>
-          <p class="text-xs sm:text-sm text-slate-600">${n.body}</p>
-        </article>`).join('');
-    }
-
     function renderAdmin() {
       const isAdmin = state.role === 'admin';
       document.getElementById('adminLockNotice').classList.toggle('hidden', isAdmin);
@@ -1113,8 +1269,8 @@
       const req = !!state.settings.requireOtpForJoin;
       const badge = document.getElementById('otpModeBadge');
       const btn = document.getElementById('btnJoinSubmit');
-      if (badge) badge.textContent = req ? 'Production Mode: OTP Required' : 'Developer Mode: OTP Optional';
-      if (btn) btn.textContent = req ? 'Verify OTP & Add to Directory' : 'Add to Directory + Family Tree';
+      if (badge) badge.textContent = req ? 'Live Mode: OTP Required' : 'Dev Mode: OTP Optional';
+      if (btn) btn.textContent = req ? 'Verify OTP & Save' : 'Save to Matches & Directory';
     }
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
@@ -1170,7 +1326,7 @@
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'kori_samaj_connect_directory.csv';
+      const a = document.createElement('a'); a.href = url; a.download = 'kori_samaj_india_directory.csv';
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('Directory CSV downloaded!');
     }
@@ -1192,10 +1348,10 @@
       const waPermEl = document.getElementById('waGroupPermission');
       if (waPhoneEl) waPhoneEl.value = state.settings.adminWhatsappPhone || '';
       if (waPermEl) waPermEl.checked = !!state.settings.allowWaGroupSync;
-      if (state.activeTab === 'home') renderMarriage();
+      if (state.activeTab === 'home') renderHome();
+      if (state.activeTab === 'matches') renderMarriage();
       if (state.activeTab === 'directory') renderDirectory();
       if (state.activeTab === 'tree') renderTree();
-      if (state.activeTab === 'news') renderNews();
       if (state.activeTab === 'admin') renderAdmin();
       lucide.createIcons();
     }
@@ -1204,42 +1360,63 @@
       loadState();
       document.getElementById('roleSelector').value = state.role;
 
-      document.querySelectorAll('.nav-tab, .m-nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('btnOpenDrawer').addEventListener('click', openDrawer);
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      document.getElementById('leftDrawerOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'leftDrawerOverlay') closeDrawer();
+      });
+
+      document.querySelectorAll('.drawer-tab, .m-nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.querySelectorAll('[data-tab-jump]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tabJump)));
-      document.getElementById('btnBannerToConnectors').addEventListener('click', () => switchTab('connectors'));
 
       document.getElementById('roleSelector').addEventListener('change', (e) => { state.role = e.target.value; saveState(); renderAll(); });
-
       document.getElementById('btnHeaderDnd').addEventListener('click', () => {
         state.myDnd = !state.myDnd;
         document.getElementById('headerDndText').textContent = state.myDnd ? 'DND: ON' : 'DND: OFF';
-        showToast(state.myDnd ? 'DND Mode ON: Private mode enabled.' : 'DND Mode OFF.');
+        showToast(state.myDnd ? 'DND Mode ON.' : 'DND Mode OFF.');
       });
 
-      document.querySelectorAll('.m-gender-btn').forEach(btn => btn.addEventListener('click', () => {
-        state.marriageGenderFilter = btn.dataset.mgender;
-        renderMarriage();
-      }));
-
-      ['marriageMinAge', 'marriageMaxAge', 'marriageState', 'marriageProfileId', 'marriageSearch'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderMarriage);
-        document.getElementById(id).addEventListener('change', renderMarriage);
+      // Home State & Pincode listeners
+      document.getElementById('homeStateSelect').addEventListener('change', updateHomeCascade);
+      ['homeDistrictSelect', 'homeCitySelect', 'homeTahsilSelect'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateHomeCascade);
+      });
+      document.getElementById('btnHomePinSearch').addEventListener('click', () => {
+        lookupPincode(document.getElementById('homePincodeInput').value, 'homeStateSelect', 'homePinStatus');
+      });
+      document.getElementById('btnHomeViewResults').addEventListener('click', () => {
+        document.getElementById('filterState').value = document.getElementById('homeStateSelect').value;
+        updateLocationDropdowns();
+        document.getElementById('filterDistrict').value = document.getElementById('homeDistrictSelect').value;
+        updateLocationDropdowns();
+        document.getElementById('filterCity').value = document.getElementById('homeCitySelect').value;
+        updateLocationDropdowns();
+        document.getElementById('filterTahsil').value = document.getElementById('homeTahsilSelect').value;
+        updateLocationDropdowns();
+        document.getElementById('filterGram').value = document.getElementById('homeGramSelect').value;
+        switchTab('directory');
       });
 
-      document.getElementById('btnToggleShortlisted').addEventListener('click', () => {
-        state.showShortlistedOnly = !state.showShortlistedOnly;
-        renderMarriage();
+      // Directory State & Pincode listeners
+      document.getElementById('btnDirPinSearch').addEventListener('click', () => {
+        lookupPincode(document.getElementById('dirPincodeInput').value, 'filterState', null);
       });
-
       ['filterSearch', 'filterState', 'filterDistrict', 'filterCity', 'filterTahsil', 'filterGram'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderDirectory);
         document.getElementById(id).addEventListener('change', renderDirectory);
       });
-
       document.getElementById('btnResetFilters').addEventListener('click', () => {
-        ['filterSearch', 'filterState', 'filterDistrict', 'filterCity', 'filterTahsil', 'filterGram'].forEach(id => { document.getElementById(id).value = ''; });
+        ['filterSearch', 'dirPincodeInput', 'filterState', 'filterDistrict', 'filterCity', 'filterTahsil', 'filterGram'].forEach(id => { document.getElementById(id).value = ''; });
         renderDirectory();
       });
+
+      // Matches & Biodata listeners
+      document.querySelectorAll('.m-gender-btn').forEach(btn => btn.addEventListener('click', () => { state.marriageGenderFilter = btn.dataset.mgender; renderMarriage(); }));
+      ['marriageMinAge', 'marriageMaxAge', 'marriageState', 'marriageProfileId', 'marriageSearch'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderMarriage);
+        document.getElementById(id).addEventListener('change', renderMarriage);
+      });
+      document.getElementById('btnToggleShortlisted').addEventListener('click', () => { state.showShortlistedOnly = !state.showShortlistedOnly; renderMarriage(); });
 
       document.getElementById('btnOpenAddMember').addEventListener('click', () => openMemberModal(null));
       document.getElementById('btnShareDirectory').addEventListener('click', exportCSV);
@@ -1252,19 +1429,12 @@
         const r = new FileReader(); r.onload = ev => { state.tempPhotoData = ev.target.result; document.getElementById('mPhotoPreview').src = ev.target.result; };
         r.readAsDataURL(f);
       });
-
       document.getElementById('mAadhaarFile').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          state.tempIdVerified = true;
-          document.getElementById('mAadhaarStatus').classList.remove('hidden');
-          showToast('Aadhaar uploaded! Marked ID Verified.');
-        }
+        if (e.target.files && e.target.files[0]) { state.tempIdVerified = true; document.getElementById('mAadhaarStatus').classList.remove('hidden'); showToast('Aadhaar uploaded!'); }
       });
-
       document.getElementById('btnDemoAadhaarScan').addEventListener('click', () => {
-        state.tempIdVerified = true;
-        document.getElementById('mAadhaarStatus').classList.remove('hidden');
-        if (!document.getElementById('mName').value) document.getElementById('mName').value = 'Samarth Sharma';
+        state.tempIdVerified = true; document.getElementById('mAadhaarStatus').classList.remove('hidden');
+        if (!document.getElementById('mName').value) document.getElementById('mName').value = 'Samarth Kori';
         if (!document.getElementById('mAadhaar').value) document.getElementById('mAadhaar').value = '123456789012';
         if (!document.getElementById('mState').value) document.getElementById('mState').value = 'Madhya Pradesh';
         if (!document.getElementById('mDistrict').value) document.getElementById('mDistrict').value = 'Gwalior';
@@ -1281,57 +1451,35 @@
         const name = document.getElementById('mName').value.trim();
         const payload = {
           id: id || 'm' + Date.now(),
-          profileId: (existing && existing.profileId) || ('SC-' + String(1001 + state.members.length)),
+          profileId: (existing && existing.profileId) || ('KSI-' + String(1001 + state.members.length)),
           idVerified: state.tempIdVerified || (document.getElementById('mAadhaar').value.trim().length >= 12),
           dnd: document.getElementById('mDnd').checked,
           hidePhone: document.getElementById('mHidePhone').checked,
           oneLiner: (existing && existing.oneLiner) || '',
-          name,
-          phone: document.getElementById('mPhone').value.trim(),
-          state: document.getElementById('mState').value.trim(),
-          district: document.getElementById('mDistrict').value.trim(),
-          city: document.getElementById('mCity').value.trim(),
-          tahsil: document.getElementById('mTahsil').value.trim(),
-          gram: document.getElementById('mGram').value.trim(),
-          platform: document.getElementById('mPlatform').value,
-          age: parseInt(document.getElementById('mAge').value, 10) || 25,
-          gender: document.getElementById('mGender').value,
-          profession: document.getElementById('mProfession').value.trim(),
-          marriageStatus: document.getElementById('mMarriageStatus').value,
-          aadhaar: document.getElementById('mAadhaar').value.replace(/\s+/g, ''),
-          relationType: document.getElementById('mRelationType').value,
-          relatedRef: document.getElementById('mRelatedRef').value.trim(),
-          isPremium: document.getElementById('mIsPremium').checked,
-          photo: state.tempPhotoData || makeAvatar(name, '#e11d48')
+          name, phone: document.getElementById('mPhone').value.trim(),
+          state: document.getElementById('mState').value.trim(), district: document.getElementById('mDistrict').value.trim(),
+          city: document.getElementById('mCity').value.trim(), tahsil: document.getElementById('mTahsil').value.trim(), gram: document.getElementById('mGram').value.trim(),
+          platform: document.getElementById('mPlatform').value, age: parseInt(document.getElementById('mAge').value, 10) || 25,
+          gender: document.getElementById('mGender').value, profession: document.getElementById('mProfession').value.trim(),
+          marriageStatus: document.getElementById('mMarriageStatus').value, aadhaar: document.getElementById('mAadhaar').value.replace(/\s+/g, ''),
+          relationType: document.getElementById('mRelationType').value, relatedRef: document.getElementById('mRelatedRef').value.trim(),
+          isPremium: document.getElementById('mIsPremium').checked, photo: state.tempPhotoData || makeAvatar(name, '#e11d48')
         };
-        if (id) {
-          const idx = state.members.findIndex(m => m.id === id);
-          if (idx >= 0) state.members[idx] = payload;
-          showToast('Member updated!');
-        } else {
-          state.members.unshift(payload);
-          showToast('Member added!');
-        }
-        saveState();
-        closeModal('memberModal');
-        renderAll();
+        if (id) { const idx = state.members.findIndex(m => m.id === id); if (idx >= 0) state.members[idx] = payload; showToast('Member updated!'); }
+        else { state.members.unshift(payload); showToast('Member added!'); }
+        saveState(); closeModal('memberModal'); renderAll();
       });
 
-      // Biodata & OTP Join
+      // Biodata parser
       let currentDemoOtp = '';
       function parseBiodataText(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const pick = pats => { for (const l of lines) for (const p of pats) { const m = l.match(p); if (m && m[1]) return m[1].trim(); } return ''; };
-        const n = pick([/^(?:name|full\s*name)\s*[:\-]\s*(.+)$/i]);
-        const f = pick([/^(?:father(?:'s)?\s*name|father)\s*[:\-]\s*(.+)$/i]);
-        const a = pick([/^(?:age)\s*[:\-]\s*(\d{2})/i]);
-        const g = pick([/^(?:gender|sex)\s*[:\-]\s*(.+)$/i]);
-        const pr = pick([/^(?:education|profession|job)\s*[:\-]\s*(.+)$/i]);
-        const st = pick([/^(?:state)\s*[:\-]\s*(.+)$/i]);
-        const dt = pick([/^(?:district)\s*[:\-]\s*(.+)$/i]);
-        const ct = pick([/^(?:city)\s*[:\-]\s*(.+)$/i]);
-        const th = pick([/^(?:tahsil|tehsil)\s*[:\-]\s*(.+)$/i]);
-        const gr = pick([/^(?:gram|village)\s*[:\-]\s*(.+)$/i]);
+        const n = pick([/^(?:name|full\s*name)\s*[:\-]\s*(.+)$/i]), f = pick([/^(?:father(?:'s)?\s*name|father)\s*[:\-]\s*(.+)$/i]);
+        const a = pick([/^(?:age)\s*[:\-]\s*(\d{2})/i]), g = pick([/^(?:gender|sex)\s*[:\-]\s*(.+)$/i]);
+        const pr = pick([/^(?:education|profession|job)\s*[:\-]\s*(.+)$/i]), st = pick([/^(?:state)\s*[:\-]\s*(.+)$/i]);
+        const dt = pick([/^(?:district)\s*[:\-]\s*(.+)$/i]), ct = pick([/^(?:city)\s*[:\-]\s*(.+)$/i]);
+        const th = pick([/^(?:tahsil|tehsil)\s*[:\-]\s*(.+)$/i]), gr = pick([/^(?:gram|village)\s*[:\-]\s*(.+)$/i]);
         const pm = text.match(/(?:\+91[\s-]?)?([6-9]\d{9})/);
         if (n) document.getElementById('jName').value = n;
         if (pm) document.getElementById('jPhone').value = pm[1];
@@ -1348,7 +1496,7 @@
       }
 
       document.getElementById('btnLoadSampleBiodata').addEventListener('click', () => {
-        document.getElementById('biodataRawText').value = 'Name: Pooja Verma\nFather Name: Vikram Verma\nAge: 23\nGender: Female\nEducation: MBA Finance\nMobile: 9826888901\nGram: Jamgaon\nTahsil: Patan\nCity: Bhilai\nDistrict: Durg\nState: Chhattisgarh';
+        document.getElementById('biodataRawText').value = 'Name: Pooja Kori\nFather Name: Vikram Mahour\nAge: 23\nGender: Female\nEducation: MBA Finance\nMobile: 9826888901\nGram: Jamgaon\nTahsil: Patan\nCity: Bhilai\nDistrict: Durg\nState: Chhattisgarh';
         parseBiodataText(document.getElementById('biodataRawText').value);
       });
       document.getElementById('biodataImageInput').addEventListener('change', (e) => {
@@ -1362,13 +1510,10 @@
         r.readAsText(f);
       });
       document.getElementById('btnParseBiodata').addEventListener('click', () => {
-        const t = document.getElementById('biodataRawText').value.trim();
-        if (!t) { showToast('Paste biodata text first.'); return; }
-        parseBiodataText(t);
+        const t = document.getElementById('biodataRawText').value.trim(); if (!t) return; parseBiodataText(t);
       });
       document.getElementById('btnSendOtp').addEventListener('click', () => {
-        const ph = document.getElementById('jPhone').value.trim();
-        if (ph.length < 10) { showToast('Enter 10-digit mobile first.'); return; }
+        if (document.getElementById('jPhone').value.trim().length < 10) { showToast('Enter 10-digit mobile.'); return; }
         currentDemoOtp = String(Math.floor(1000 + Math.random() * 9000));
         document.getElementById('demoOtpHint').textContent = `Demo OTP: ${currentDemoOtp}`;
       });
@@ -1377,9 +1522,7 @@
         if (state.settings.requireOtpForJoin && (!currentDemoOtp || document.getElementById('jOtpInput').value.trim() !== currentDemoOtp)) {
           showToast('OTP required in Live Mode.'); return;
         }
-        const name = document.getElementById('jName').value.trim();
-        const father = document.getElementById('jFather').value.trim();
-        const gender = document.getElementById('jGender').value;
+        const name = document.getElementById('jName').value.trim(), father = document.getElementById('jFather').value.trim(), gender = document.getElementById('jGender').value;
         const newId = 'm_bio_' + Date.now();
         let relRef = '', relType = '';
         if (father) {
@@ -1387,38 +1530,30 @@
           if (fObj) { relRef = fObj.profileId || fObj.phone; relType = gender === 'Female' ? 'Daughter' : 'Son'; }
         }
         state.members.unshift({
-          id: newId, profileId: 'SC-' + String(1001 + state.members.length),
-          name, phone: document.getElementById('jPhone').value.trim(),
-          aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '',
+          id: newId, profileId: 'KSI-' + String(1001 + state.members.length), name,
+          phone: document.getElementById('jPhone').value.trim(), aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '',
           relationType: relType, relatedRef: relRef,
-          state: document.getElementById('jState').value.trim(),
-          district: document.getElementById('jDistrict').value.trim(),
-          city: document.getElementById('jCity').value.trim(),
-          tahsil: document.getElementById('jTahsil').value.trim() || 'Main',
-          gram: document.getElementById('jGram').value.trim() || 'Main',
-          platform: 'Biodata', age: parseInt(document.getElementById('jAge').value, 10) || 25,
-          gender, profession: document.getElementById('jProfession').value.trim(),
-          marriageStatus: document.getElementById('jMarriage').value, isPremium: false,
-          photo: makeAvatar(name, '#7c3aed')
+          state: document.getElementById('jState').value.trim(), district: document.getElementById('jDistrict').value.trim(),
+          city: document.getElementById('jCity').value.trim(), tahsil: document.getElementById('jTahsil').value.trim() || 'Main',
+          gram: document.getElementById('jGram').value.trim() || 'Main', platform: 'Biodata',
+          age: parseInt(document.getElementById('jAge').value, 10) || 25, gender,
+          profession: document.getElementById('jProfession').value.trim(), marriageStatus: document.getElementById('jMarriage').value,
+          isPremium: false, photo: makeAvatar(name, '#7c3aed')
         });
         document.getElementById('joinForm').reset();
-        state.focusMemberId = newId;
-        saveState();
-        switchTab('tree');
-        showToast(`${name} added to Directory & Tree!`);
+        saveState(); renderAll(); showToast(`${name} added to Matches & Directory!`);
       });
 
       // Connectors
       document.getElementById('btnSyncWaGroup').addEventListener('click', () => {
-        const phone = document.getElementById('waAdminPhone').value.trim();
-        const perm = document.getElementById('waGroupPermission').checked;
+        const phone = document.getElementById('waAdminPhone').value.trim(), perm = document.getElementById('waGroupPermission').checked;
         if (!phone || !perm) { showToast('Enter Admin WhatsApp number & grant permission.'); return; }
         state.settings.adminWhatsappPhone = phone; state.settings.allowWaGroupSync = true;
-        const batch = [{ name: 'Deepak Joshi', phone: '9826777801', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', age: 31, gender: 'Male', profession: 'Trader', marriageStatus: 'Married' }];
+        const batch = [{ name: 'Deepak Kori', phone: '9826777801', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', age: 31, gender: 'Male', profession: 'Trader', marriageStatus: 'Married' }];
         let added = 0;
         batch.forEach((c, i) => {
           if (!state.members.some(m => m.phone === c.phone)) {
-            state.members.unshift({ id: 'm_wa_' + Date.now() + i, profileId: 'SC-' + String(1001 + state.members.length), ...c, aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '', relationType: '', relatedRef: '', platform: 'WhatsApp', isPremium: false, photo: makeAvatar(c.name, '#059669') });
+            state.members.unshift({ id: 'm_wa_' + Date.now() + i, profileId: 'KSI-' + String(1001 + state.members.length), ...c, aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '', relationType: '', relatedRef: '', platform: 'WhatsApp', isPremium: false, photo: makeAvatar(c.name, '#059669') });
             added++;
           }
         });
@@ -1426,7 +1561,7 @@
       });
       document.querySelectorAll('.btn-import-platform').forEach(btn => btn.addEventListener('click', () => {
         const plat = btn.dataset.importPlatform;
-        state.members.unshift({ id: 'm_' + Date.now(), profileId: 'SC-' + String(1001 + state.members.length), name: `${plat} Member`, phone: '98269' + String(Math.floor(10000 + Math.random() * 89999)), aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '', relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: plat, age: 26, gender: 'Male', profession: 'Member', marriageStatus: 'Looking for Match', isPremium: false, photo: makeAvatar(plat, '#0284c7') });
+        state.members.unshift({ id: 'm_' + Date.now(), profileId: 'KSI-' + String(1001 + state.members.length), name: `${plat} Member`, phone: '98269' + String(Math.floor(10000 + Math.random() * 89999)), aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '', relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: plat, age: 26, gender: 'Male', profession: 'Member', marriageStatus: 'Looking for Match', isPremium: false, photo: makeAvatar(plat, '#0284c7') });
         saveState(); renderAll(); showToast(`Imported 1 contact from ${plat}!`);
       }));
       document.querySelectorAll('.btn-share-platform').forEach(btn => btn.addEventListener('click', () => {
@@ -1434,36 +1569,31 @@
         copyText(p === 'WhatsApp' ? document.getElementById('waInviteLink').value : p === 'Facebook' ? document.getElementById('fbPageLink').value : document.getElementById('igProfileLink').value);
       }));
       document.getElementById('btnRunBulkImport').addEventListener('click', () => {
-        const raw = document.getElementById('bulkImportText').value.trim();
-        if (!raw) return;
+        const raw = document.getElementById('bulkImportText').value.trim(); if (!raw) return;
         const plat = document.getElementById('bulkImportPlatform').value;
         raw.split('\n').filter(Boolean).forEach((line, i) => {
           const p = line.split(',').map(x => x.trim());
-          if (p.length >= 2) state.members.unshift({ id: 'm_b_' + Date.now() + i, profileId: 'SC-' + String(1001 + state.members.length), name: p[0], phone: p[1], state: p[2] || 'Chhattisgarh', district: p[3] || 'Raipur', city: p[4] || 'Raipur', tahsil: p[5] || 'Arang', gram: p[6] || 'Main', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '', relationType: '', relatedRef: '', platform: plat, age: 25, gender: 'Male', profession: 'Member', marriageStatus: 'Married', isPremium: false, photo: makeAvatar(p[0], '#e11d48') });
+          if (p.length >= 2) state.members.unshift({ id: 'm_b_' + Date.now() + i, profileId: 'KSI-' + String(1001 + state.members.length), name: p[0], phone: p[1], state: p[2] || 'Chhattisgarh', district: p[3] || 'Raipur', city: p[4] || 'Raipur', tahsil: p[5] || 'Arang', gram: p[6] || 'Main', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '', relationType: '', relatedRef: '', platform: plat, age: 25, gender: 'Male', profession: 'Member', marriageStatus: 'Married', isPremium: false, photo: makeAvatar(p[0], '#e11d48') });
         });
-        document.getElementById('bulkImportText').value = '';
-        saveState(); renderAll(); showToast('Bulk contacts added!');
+        document.getElementById('bulkImportText').value = ''; saveState(); renderAll(); showToast('Bulk contacts added!');
       });
 
-      // One Liner Modal
       document.getElementById('btnAddOneLiner').addEventListener('click', () => {
         document.getElementById('olMemberSelect').innerHTML = state.members.map(m => `<option value="${m.id}">${m.name} (${m.profileId})</option>`).join('');
         document.getElementById('oneLinerModal').classList.remove('hidden');
       });
       document.getElementById('oneLinerForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const mid = document.getElementById('olMemberSelect').value;
-        const m = state.members.find(x => x.id === mid);
+        const m = state.members.find(x => x.id === document.getElementById('olMemberSelect').value);
         if (m) m.oneLiner = document.getElementById('olText').value.trim();
         saveState(); closeModal('oneLinerModal'); renderMarriage(); showToast('One Liner posted!');
       });
 
-      // News & Admin
       document.getElementById('btnOpenAddNews').addEventListener('click', () => document.getElementById('newsModal').classList.remove('hidden'));
       document.getElementById('newsForm').addEventListener('submit', (e) => {
         e.preventDefault();
         state.news.unshift({ id: 'n' + Date.now(), title: document.getElementById('nTitle').value.trim(), category: document.getElementById('nCategory').value, date: new Date().toISOString().slice(0, 10), body: document.getElementById('nBody').value.trim() });
-        saveState(); closeModal('newsModal'); renderNews(); showToast('News published!');
+        saveState(); closeModal('newsModal'); renderHome(); showToast('News published!');
       });
       document.getElementById('btnSaveAdminSettings').addEventListener('click', () => {
         state.settings.allowMessaging = document.getElementById('settingAllowMessaging').checked;
@@ -1476,9 +1606,7 @@
         saveState(); renderAll(); showToast('Admin settings saved!');
       });
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
-        state.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
-        state.news = JSON.parse(JSON.stringify(DEFAULT_NEWS));
-        state.settings = { ...DEFAULT_SETTINGS };
+        state.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS)); state.news = JSON.parse(JSON.stringify(DEFAULT_NEWS)); state.settings = { ...DEFAULT_SETTINGS };
         saveState(); renderAll(); showToast('Sample data reset.');
       });
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
