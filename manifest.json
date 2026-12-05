@@ -1,0 +1,9 @@
+{
+  "name": "SamajConnect",
+  "short_name": "SamajConnect",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff1f2",
+  "theme_color": "#881337",
+  "description": "Community Directory, Family Tree, Marriage Matches & Updates"
+}
