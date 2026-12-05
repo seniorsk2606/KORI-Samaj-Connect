@@ -164,7 +164,7 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Search by PIN Code</label>
                 <div class="flex gap-2">
-                  <input id="homePincodeInput" type="text" maxlength="6" placeholder="e.g. 492001" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
+                  <input id="homePincodeInput" type="text" maxlength="6" placeholder="e.g. 492001" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
                   <button id="btnHomePinSearch" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">Find</button>
                 </div>
                 <div id="homePinStatus" class="text-[11px] text-emerald-700 mt-1 hidden"></div>
@@ -355,9 +355,12 @@
           <h2 class="text-xl font-extrabold text-slate-900">Community Directory</h2>
           <p class="text-xs sm:text-sm text-slate-500">Search by PIN Code or select State to unlock District, City, Tahsil &amp; Gram.</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button id="btnShareDirectory" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700">
             <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+          </button>
+          <button id="btnOpenQuickContact" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">
+            <i data-lucide="smartphone" class="w-4 h-4"></i> Add Contact
           </button>
           <button id="btnOpenAddMember" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">
             <i data-lucide="user-plus" class="w-4 h-4"></i> Add Member
@@ -373,7 +376,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <input id="filterSearch" type="text" placeholder="Name, mobile, or KSI-1001" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
           <div class="flex gap-2">
-            <input id="dirPincodeInput" type="text" maxlength="6" placeholder="PIN Code (e.g. 492001)" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
+            <input id="dirPincodeInput" type="text" maxlength="6" placeholder="PIN Code (492001)" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50" />
             <button id="btnDirPinSearch" type="button" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Go</button>
           </div>
           <select id="filterState" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50"></select>
@@ -666,6 +669,41 @@
         <div class="flex justify-end gap-2">
           <button type="button" data-close-modal="oneLinerModal" class="px-4 py-2 rounded-xl text-sm border border-slate-300">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white">Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Add Phone Contact Modal (No Further Details Needed) -->
+  <div id="quickContactModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-base font-extrabold text-slate-900">Quick Add Phone Contact</h3>
+        <button data-close-modal="quickContactModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btnPickPhoneContacts" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 flex items-center justify-center gap-2">
+          <i data-lucide="book-user" class="w-4 h-4"></i> Pick Directly from Phone Contacts
+        </button>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Or Import Phone Contact File (.vcf)</label>
+          <input id="vcfFileInput" type="file" accept=".vcf,text/vcard" class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700" />
+        </div>
+      </div>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-[11px] font-semibold text-slate-400">OR QUICK SAVE (NAME + MOBILE ONLY)</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <form id="quickContactForm" class="space-y-3">
+        <input id="qcName" required type="text" placeholder="Contact Name *" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        <input id="qcPhone" required type="tel" placeholder="Mobile Number *" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="quickContactModal" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Save Contact</button>
         </div>
       </form>
     </div>
@@ -1419,6 +1457,84 @@
       document.getElementById('btnToggleShortlisted').addEventListener('click', () => { state.showShortlistedOnly = !state.showShortlistedOnly; renderMarriage(); });
 
       document.getElementById('btnOpenAddMember').addEventListener('click', () => openMemberModal(null));
+
+      function addQuickContactRecord(name, rawPhone, source) {
+        const digits = String(rawPhone || '').replace(/\D/g, '');
+        const phone = digits.length > 10 ? digits.slice(-10) : digits;
+        if (!phone) return false;
+        if (state.members.some(m => m.phone === phone)) return false;
+        state.members.unshift({
+          id: 'm_qc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          profileId: 'KSI-' + String(1001 + state.members.length),
+          name: (name || 'Community Contact').trim(),
+          phone,
+          aadhaar: '', idVerified: false, dnd: false, hidePhone: false, oneLiner: '',
+          relationType: '', relatedRef: '',
+          state: '', district: '', city: '', tahsil: '', gram: '',
+          platform: source || 'Phone Contact',
+          age: 25, gender: 'Male', profession: '', marriageStatus: 'Married',
+          isPremium: false,
+          photo: makeAvatar(name || 'C', '#059669')
+        });
+        return true;
+      }
+
+      document.getElementById('btnOpenQuickContact').addEventListener('click', () => {
+        document.getElementById('quickContactForm').reset();
+        document.getElementById('quickContactModal').classList.remove('hidden');
+      });
+
+      document.getElementById('quickContactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('qcName').value.trim();
+        const phone = document.getElementById('qcPhone').value.trim();
+        if (addQuickContactRecord(name, phone, 'Phone Contact')) {
+          saveState(); closeModal('quickContactModal'); renderAll();
+          showToast(`${name} added to Directory!`);
+        } else {
+          showToast('Contact already exists or invalid number.');
+        }
+      });
+
+      document.getElementById('btnPickPhoneContacts').addEventListener('click', async () => {
+        if ('contacts' in navigator && 'select' in navigator.contacts) {
+          try {
+            const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+            let added = 0;
+            picked.forEach(c => {
+              const nm = (c.name && c.name[0]) || 'Contact';
+              const tl = (c.tel && c.tel[0]) || '';
+              if (addQuickContactRecord(nm, tl, 'Phone Book')) added++;
+            });
+            saveState(); closeModal('quickContactModal'); renderAll();
+            showToast(added ? `Added ${added} phone contact(s)!` : 'No new contacts added.');
+          } catch (err) {
+            showToast('Contact picker cancelled or unavailable.');
+          }
+        } else {
+          showToast('Use .vcf upload or Name + Mobile below on this browser.');
+        }
+      });
+
+      document.getElementById('vcfFileInput').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          const cards = String(ev.target.result || '').split(/BEGIN:VCARD/i);
+          let added = 0;
+          cards.forEach(card => {
+            const fnMatch = card.match(/FN(?:;[^:]*)?:(.+)/i);
+            const telMatch = card.match(/TEL(?:;[^:]*)?:([+\d\s()-]+)/i);
+            if (telMatch && telMatch[1]) {
+              const nm = fnMatch ? fnMatch[1].trim() : 'Contact';
+              if (addQuickContactRecord(nm, telMatch[1], 'VCF Import')) added++;
+            }
+          });
+          saveState(); closeModal('quickContactModal'); renderAll();
+          showToast(added ? `Imported ${added} contact(s) from .vcf!` : 'No new contacts found in .vcf.');
+        };
+        r.readAsText(f);
+      });
       document.getElementById('btnShareDirectory').addEventListener('click', exportCSV);
       document.getElementById('btnAdminExport').addEventListener('click', exportCSV);
       document.getElementById('treeFocusSelect').addEventListener('change', (e) => { state.focusMemberId = e.target.value; renderTree(); });
