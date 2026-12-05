@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#881337" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>SamajConnect — Community &amp; Matrimony App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <title>Kori Samaj Connect — Community &amp; Matrimony App</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,7 +30,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">SamajConnect</h1>
+            <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Kori Samaj Connect</h1>
             <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
               APK Ready • Dev
             </span>
@@ -322,7 +324,7 @@
             <span class="font-bold text-slate-900">Facebook Pages</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Demo</span>
           </div>
-          <input id="fbPageLink" type="url" value="https://facebook.com/SamajCommunityHub" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
+          <input id="fbPageLink" type="url" value="https://facebook.com/KoriSamajConnect" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
           <div class="flex gap-2 pt-2">
             <button data-import-platform="Facebook" class="btn-import-platform flex-1 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Import Contacts</button>
             <button data-share-platform="Facebook" class="btn-share-platform px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300">Copy Link</button>
@@ -333,7 +335,7 @@
             <span class="font-bold text-slate-900">Instagram</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-700">Demo</span>
           </div>
-          <input id="igProfileLink" type="url" value="https://instagram.com/samajconnect_official" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
+          <input id="igProfileLink" type="url" value="https://instagram.com/korisamajconnect" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs" />
           <div class="flex gap-2 pt-2">
             <button data-import-platform="Instagram" class="btn-import-platform flex-1 py-2 rounded-xl text-xs font-bold bg-pink-600 text-white">Import Contacts</button>
             <button data-share-platform="Instagram" class="btn-share-platform px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300">Copy Link</button>
@@ -1168,7 +1170,7 @@
       ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'samajconnect_directory.csv';
+      const a = document.createElement('a'); a.href = url; a.download = 'kori_samaj_connect_directory.csv';
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('Directory CSV downloaded!');
     }
@@ -1485,5 +1487,6 @@
       renderAll();
     });
   </script>
+  <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(function(){}); }</script>
 </body>
 </html>

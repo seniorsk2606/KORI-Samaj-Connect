@@ -1,9 +1,18 @@
 {
-  "name": "SamajConnect",
-  "short_name": "SamajConnect",
+  "name": "Kori Samaj Connect",
+  "short_name": "Kori Samaj",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#fff1f2",
   "theme_color": "#881337",
-  "description": "Community Directory, Family Tree, Marriage Matches & Updates"
+  "description": "Kori Samaj Community Directory, Family Tree, Marriage Matches & Updates",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
