@@ -655,6 +655,7 @@
           <span id="reviewSelectedCount" class="text-xs font-bold text-rose-700">0 selected</span>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button id="btnReviewDeleteSelected" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900">Delete Selected</button>
           <button id="btnReviewAddSelected" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Add Selected</button>
           <button id="btnReviewAddAll" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Add All as New Members</button>
         </div>
@@ -1775,6 +1776,13 @@
 
       document.getElementById('btnReviewSelectAll').addEventListener('click', () => { state.stagedContacts.forEach(c => c.selected = true); renderImportReviewList(); });
       document.getElementById('btnReviewDeselectAll').addEventListener('click', () => { state.stagedContacts.forEach(c => c.selected = false); renderImportReviewList(); });
+      document.getElementById('btnReviewDeleteSelected').addEventListener('click', () => {
+        const before = state.stagedContacts.length;
+        state.stagedContacts = state.stagedContacts.filter(c => !c.selected);
+        const removed = before - state.stagedContacts.length;
+        renderImportReviewList();
+        showToast(removed ? `Removed ${removed} contact(s) from review list.` : 'Select contacts to delete.');
+      });
       document.getElementById('btnReviewAddSelected').addEventListener('click', () => commitStagedContacts(true));
       document.getElementById('btnReviewAddAll').addEventListener('click', () => commitStagedContacts(false));
 
