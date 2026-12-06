@@ -262,26 +262,36 @@
             <div class="grid grid-cols-2 gap-2">
               <input id="jName" required type="text" placeholder="Full Name *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
               <input id="jPhone" required type="tel" placeholder="Mobile *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jFather" type="text" placeholder="Father Name (Tree)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jDob" type="text" placeholder="DOB (DD/MM/YYYY)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
               <div class="flex gap-1">
-                <input id="jAge" type="number" min="18" max="99" value="25" class="w-14 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
+                <input id="jAge" type="number" min="18" max="99" placeholder="Age" class="w-14 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
                 <select id="jGender" class="flex-1 rounded-xl border border-slate-200 px-1.5 py-1.5 text-xs bg-white">
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
+                  <option value="Male">Male</option><option value="Female">Female</option>
                 </select>
               </div>
-              <input id="jProfession" type="text" placeholder="Education / Job" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <select id="jMarriage" class="rounded-xl border border-slate-200 px-2 py-1.5 text-xs bg-white">
-                <option value="Looking for Match">Looking for Match</option>
+              <input id="jHeight" type="text" placeholder="Height (e.g. 5ft 5in)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jComplexion" type="text" placeholder="Complexion (Medium/Fair)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jCaste" type="text" placeholder="Caste (e.g. Kori SC)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jReligion" type="text" placeholder="Religion (e.g. Hindu)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jDiet" type="text" placeholder="Diet (Veg / Non-Veg)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jLanguage" type="text" placeholder="Language (e.g. Hindi)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jEducation" type="text" placeholder="Education (e.g. 12th Pass)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jProfession" type="text" placeholder="Occupation (e.g. Civil Contractor)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jFather" type="text" placeholder="Father's Name (Tree)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jFatherOcc" type="text" placeholder="Father's Occupation" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jMother" type="text" placeholder="Mother's Name" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jMotherOcc" type="text" placeholder="Mother's Occupation" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <select id="jMarriage" class="col-span-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-white">
+                <option value="Looking for Match">Unmarried / Looking for Match</option>
                 <option value="Married">Married</option>
               </select>
+              <input id="jAddress" type="text" placeholder="Full Address (Street, Area...)" class="col-span-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jPincode" type="text" maxlength="6" placeholder="PIN Code (auto-fills State/City)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
               <input id="jState" required type="text" placeholder="State *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
               <input id="jCity" required type="text" placeholder="City *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
               <input id="jDistrict" type="text" placeholder="District (Optional)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <div class="flex gap-1">
-                <input id="jTahsil" type="text" placeholder="Tahsil" class="w-1/2 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
-                <input id="jGram" type="text" placeholder="Gram" class="w-1/2 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
-              </div>
+              <input id="jTahsil" type="text" placeholder="Tahsil (Optional)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <input id="jGram" type="text" placeholder="Gram / Village (Optional)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
             </div>
             <div id="joinOtpBox" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -845,7 +855,10 @@
       return state.role === 'admin' ? state.members : state.members.filter(m => !m.hiddenByAdmin && !m.disputeFrozen);
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, skipHistory) {
+      if (!skipHistory && state.activeTab !== tabId) {
+        try { history.pushState({ tab: tabId }, '', '#' + tabId); } catch (e) {}
+      }
       state.activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tabId).classList.remove('hidden');
@@ -1020,7 +1033,8 @@
         const phoneStr = m.hidePhone ? '+91••••••' + p10.slice(-4) : '+91' + p10;
         const isChecked = state.selectedMemberIds.includes(m.id);
         return `
-        <div data-profile-id="${m.id}" class="member-card-clickable cursor-pointer bg-white rounded-2xl border ${m.disputeFrozen ? 'border-amber-400 bg-amber-50/30' : m.hiddenByAdmin ? 'border-slate-300 opacity-60' : isChecked ? 'border-rose-500 ring-2 ring-rose-200' : 'border-slate-200 hover:border-rose-300'} p-4 shadow-sm flex flex-col justify-between gap-2.5 transition">
+        <div data-profile-id="${m.id}" class="member-card-clickable relative select-none cursor-pointer bg-white rounded-2xl border ${m.disputeFrozen ? 'border-amber-400 bg-amber-50/30' : m.hiddenByAdmin ? 'border-slate-300 opacity-60' : isChecked ? 'border-rose-600 ring-2 ring-rose-300 bg-rose-50/30' : 'border-slate-200 hover:border-rose-300'} p-4 shadow-sm flex flex-col justify-between gap-2.5 transition">
+          ${isChecked ? `<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-extrabold flex items-center justify-center shadow-md border-2 border-white">✓</span>` : ''}
           <div class="flex items-start gap-3">
             ${isAdmin ? `<input type="checkbox" data-dir-chk="${m.id}" class="chk-dir-member mt-1 w-4 h-4 accent-rose-600 shrink-0" ${isChecked ? 'checked' : ''} />` : ''}
             <img src="${m.photo || makeAvatar(m.name, '#be123c')}" alt="${m.name}" class="w-12 h-12 rounded-full object-cover border border-rose-100 shrink-0" />
@@ -1064,7 +1078,28 @@
           document.getElementById('dirSelCount').textContent = `${state.selectedMemberIds.length} selected`;
         });
       });
-      grid.querySelectorAll('.member-card-clickable').forEach(card => card.addEventListener('click', () => openConnectModal(card.dataset.profileId)));
+      grid.querySelectorAll('.member-card-clickable').forEach(card => {
+        let holdTimer = null, didLongPress = false;
+        const toggleSelect = () => {
+          if (!isAdmin) return;
+          const id = card.dataset.profileId;
+          didLongPress = true;
+          if (state.selectedMemberIds.includes(id)) state.selectedMemberIds = state.selectedMemberIds.filter(x => x !== id);
+          else state.selectedMemberIds.push(id);
+          renderDirectory();
+          showToast(state.selectedMemberIds.includes(id) ? 'Member selected' : 'Selection removed');
+        };
+        card.addEventListener('touchstart', () => { didLongPress = false; holdTimer = setTimeout(toggleSelect, 450); }, { passive: true });
+        card.addEventListener('touchend', () => clearTimeout(holdTimer));
+        card.addEventListener('touchmove', () => clearTimeout(holdTimer));
+        card.addEventListener('mousedown', () => { didLongPress = false; holdTimer = setTimeout(toggleSelect, 500); });
+        card.addEventListener('mouseup', () => clearTimeout(holdTimer));
+        card.addEventListener('mouseleave', () => clearTimeout(holdTimer));
+        card.addEventListener('click', () => {
+          if (didLongPress) { didLongPress = false; return; }
+          openConnectModal(card.dataset.profileId);
+        });
+      });
       grid.querySelectorAll('.btn-connect-member').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); openConnectModal(b.dataset.connectId); }));
       grid.querySelectorAll('.btn-tree-member').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); state.focusMemberId = b.dataset.treeId; switchTab('tree'); }));
       grid.querySelectorAll('.btn-edit-member').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); openMemberModal(b.dataset.editId); }));
@@ -1228,9 +1263,19 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-2xl border border-slate-200">
-          <div><span class="text-slate-400">वैवाहिक स्थिति:</span><br/><strong>${m.marriageStatus}</strong></div>
-          <div><span class="text-slate-400">उम्र / लिंग:</span><br/><strong>${m.age} yrs • ${m.gender}</strong></div>
-          <div><span class="text-slate-400">व्यवसाय / शिक्षा:</span><br/><strong>${m.profession || 'Member'}</strong></div>
+          <div><span class="text-slate-400">वैवाहिक स्थिति:</span><br/><strong>${m.marriageStatus || 'Pending'}</strong></div>
+          <div><span class="text-slate-400">DOB / उम्र / लिंग:</span><br/><strong>${m.dob ? m.dob + ' • ' : ''}${m.age ? m.age + ' yrs' : '-'} ${m.gender ? '• ' + m.gender : ''}</strong></div>
+          ${m.height ? `<div><span class="text-slate-400">Height:</span><br/><strong>${m.height}</strong></div>` : ''}
+          ${m.complexion ? `<div><span class="text-slate-400">Complexion:</span><br/><strong>${m.complexion}</strong></div>` : ''}
+          ${m.caste ? `<div><span class="text-slate-400">Caste:</span><br/><strong>${m.caste}</strong></div>` : ''}
+          ${m.religion ? `<div><span class="text-slate-400">Religion:</span><br/><strong>${m.religion}</strong></div>` : ''}
+          ${m.diet ? `<div><span class="text-slate-400">Diet:</span><br/><strong>${m.diet}</strong></div>` : ''}
+          ${m.language ? `<div><span class="text-slate-400">Language:</span><br/><strong>${m.language}</strong></div>` : ''}
+          <div><span class="text-slate-400">Education:</span><br/><strong>${m.education || '-'}</strong></div>
+          <div><span class="text-slate-400">Occupation:</span><br/><strong>${m.profession || '-'}</strong></div>
+          ${m.fatherName ? `<div><span class="text-slate-400">Father:</span><br/><strong>${m.fatherName}${m.fatherOcc ? ' (' + m.fatherOcc + ')' : ''}</strong></div>` : ''}
+          ${m.motherName ? `<div><span class="text-slate-400">Mother:</span><br/><strong>${m.motherName}${m.motherOcc ? ' (' + m.motherOcc + ')' : ''}</strong></div>` : ''}
+          ${m.address ? `<div class="col-span-2"><span class="text-slate-400">Address:</span> <strong>${m.address}${m.pincode ? ' - ' + m.pincode : ''}</strong></div>` : ''}
           <div><span class="text-slate-400">आधार / ID:</span><br/><strong>${m.aadhaar ? '••••' + m.aadhaar.slice(-4) : 'Not added'}</strong></div>
           ${m.oneLiner ? `<div class="col-span-2 pt-1 border-t border-slate-200 italic text-slate-700">"${m.oneLiner}"</div>` : ''}
         </div>
@@ -1924,24 +1969,93 @@
         saveState(); closeModal('memberModal'); renderAll();
       });
 
-      // Biodata parser
+      // Full Biodata Parser (Extracts DOB, Height, Complexion, Caste, Religion, Diet, Language, Edu, Occ, Parents + Occ, Address + Pincode)
       let currentDemoOtp = '';
-      function parseBiodataText(text) {
+      async function parseBiodataText(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const pick = pats => { for (const l of lines) for (const p of pats) { const m = l.match(p); if (m && m[1]) return m[1].trim(); } return ''; };
-        const n = pick([/^(?:name|full\s*name)\s*[:\-]\s*(.+)$/i]), f = pick([/^(?:father(?:'s)?\s*name|father)\s*[:\-]\s*(.+)$/i]);
-        const a = pick([/^(?:age)\s*[:\-]\s*(\d{2})/i]), g = pick([/^(?:gender|sex)\s*[:\-]\s*(.+)$/i]);
-        const pr = pick([/^(?:education|profession|job)\s*[:\-]\s*(.+)$/i]), st = pick([/^(?:state)\s*[:\-]\s*(.+)$/i]);
-        const dt = pick([/^(?:district)\s*[:\-]\s*(.+)$/i]), ct = pick([/^(?:city)\s*[:\-]\s*(.+)$/i]);
-        const th = pick([/^(?:tahsil|tehsil)\s*[:\-]\s*(.+)$/i]), gr = pick([/^(?:gram|village)\s*[:\-]\s*(.+)$/i]);
+
+        const name = pick([/^(?:name|full\s*name)\s*[:\-]+\s*(.+)$/i]);
+        const dobRaw = pick([/^(?:date\s*of\s*birth|dob)\s*[:\-i\s]+([\d\/\-.]+)/i]);
+        const ageRaw = pick([/^(?:age)\s*[:\-]+\s*(\d{2})/i]);
+        const genderRaw = pick([/^(?:gender|sex)\s*[:\-]+\s*(.+)$/i]);
+        const height = pick([/^(?:hight|height)\s*[:\-]+\s*(.+)$/i]);
+        const complexion = pick([/^(?:complexion|colour|color)\s*[:\-]+\s*(.+)$/i]);
+        const caste = pick([/^(?:caste|gotra|samaj)\s*[:\-]+\s*(.+)$/i]);
+        const religion = pick([/^(?:religion)\s*[:\-]+\s*(.+)$/i]);
+        const diet = pick([/^(?:diet)\s*[:\-]+\s*(.+)$/i]);
+        const language = pick([/^(?:language|mother\s*tongue)\s*[:\-]+\s*(.+)$/i]);
+        const edu = pick([/^(?:education|qualification)\s*[:\-]+\s*(.+)$/i]);
+        const father = pick([/^(?:father(?:'s)?\s*name|father)\s*[:\-]+\s*(.+)$/i]);
+        const mother = pick([/^(?:mother(?:'s)?\s*name|mother)\s*[:\-]+\s*(.+)$/i]);
+        const address = pick([/^(?:address|residence)\s*[:\-]+\s*(.+)$/i]);
+        const marital = pick([/^(?:marital\s*status|marriage\s*status)\s*[:\-]+\s*(.+)$/i]);
+        const st = pick([/^(?:state)\s*[:\-]+\s*(.+)$/i]);
+        const dt = pick([/^(?:district)\s*[:\-]+\s*(.+)$/i]);
+        const ct = pick([/^(?:city|town)\s*[:\-]+\s*(.+)$/i]);
+        const th = pick([/^(?:tahsil|tehsil)\s*[:\-]+\s*(.+)$/i]);
+        const gr = pick([/^(?:gram|village)\s*[:\-]+\s*(.+)$/i]);
+
+        // Contextual Occupation extraction (Self, Father's, Mother's)
+        let selfOcc = '', fatherOcc = '', motherOcc = '', lastSection = 'self';
+        lines.forEach(l => {
+          if (/^father/i.test(l)) lastSection = 'father';
+          else if (/^mother/i.test(l)) lastSection = 'mother';
+          const om = l.match(/^(?:occupation|profession|job)\s*[:\-]+\s*(.+)$/i);
+          if (om && om[1]) {
+            if (lastSection === 'father') fatherOcc = om[1].trim();
+            else if (lastSection === 'mother') motherOcc = om[1].trim();
+            else selfOcc = om[1].trim();
+          }
+        });
+
         const pm = text.match(/(?:\+91[\s-]?)?([6-9]\d{9})/);
-        if (n) document.getElementById('jName').value = n; if (pm) document.getElementById('jPhone').value = pm[1];
-        if (f) document.getElementById('jFather').value = f; if (a) document.getElementById('jAge').value = a;
-        if (g) document.getElementById('jGender').value = /female|girl/i.test(g) ? 'Female' : 'Male';
-        if (pr) document.getElementById('jProfession').value = pr; if (st) document.getElementById('jState').value = st;
-        if (dt) document.getElementById('jDistrict').value = dt; if (ct) document.getElementById('jCity').value = ct;
-        if (th) document.getElementById('jTahsil').value = th; if (gr) document.getElementById('jGram').value = gr;
-        showToast('Biodata auto-filled!');
+        const pinMatch = (address + ' ' + text).match(/\b([1-9]\d{5})\b/);
+
+        if (name) document.getElementById('jName').value = name;
+        if (pm) document.getElementById('jPhone').value = pm[1];
+        if (dobRaw) {
+          document.getElementById('jDob').value = dobRaw;
+          const parts = dobRaw.split(/[\/\-.]/);
+          const yr = parts.find(p => p.length === 4);
+          if (yr) document.getElementById('jAge').value = Math.max(18, new Date().getFullYear() - parseInt(yr, 10));
+        } else if (ageRaw) document.getElementById('jAge').value = ageRaw;
+        if (genderRaw) document.getElementById('jGender').value = /female|girl/i.test(genderRaw) ? 'Female' : 'Male';
+        if (height) document.getElementById('jHeight').value = height;
+        if (complexion) document.getElementById('jComplexion').value = complexion;
+        if (caste) document.getElementById('jCaste').value = caste;
+        if (religion) document.getElementById('jReligion').value = religion;
+        if (diet) document.getElementById('jDiet').value = diet;
+        if (language) document.getElementById('jLanguage').value = language;
+        if (edu) document.getElementById('jEducation').value = edu;
+        if (selfOcc) document.getElementById('jProfession').value = selfOcc;
+        if (father) document.getElementById('jFather').value = father;
+        if (fatherOcc) document.getElementById('jFatherOcc').value = fatherOcc;
+        if (mother) document.getElementById('jMother').value = mother;
+        if (motherOcc) document.getElementById('jMotherOcc').value = motherOcc;
+        if (address) document.getElementById('jAddress').value = address;
+        if (marital) document.getElementById('jMarriage').value = /unmarried|single|never|divorced|widow/i.test(marital) ? 'Looking for Match' : 'Married';
+        if (st) document.getElementById('jState').value = st;
+        if (dt) document.getElementById('jDistrict').value = dt;
+        if (ct) document.getElementById('jCity').value = ct;
+        if (th) document.getElementById('jTahsil').value = th;
+        if (gr) document.getElementById('jGram').value = gr;
+
+        if (pinMatch) {
+          const pin = pinMatch[1];
+          document.getElementById('jPincode').value = pin;
+          try {
+            const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+            const data = await res.json();
+            if (Array.isArray(data) && data[0] && data[0].Status === 'Success' && data[0].PostOffice.length) {
+              const po = data[0].PostOffice[0];
+              if (!document.getElementById('jState').value) document.getElementById('jState').value = po.State;
+              if (!document.getElementById('jDistrict').value) document.getElementById('jDistrict').value = po.District;
+              if (!document.getElementById('jCity').value) document.getElementById('jCity').value = po.District;
+            }
+          } catch (e) {}
+        }
+        showToast('Full Biodata auto-filled!');
       }
       document.getElementById('btnLoadSampleBiodata').addEventListener('click', () => {
         document.getElementById('biodataRawText').value = 'Name: Pooja Kori\nFather Name: Vikram Mahour\nAge: 23\nGender: Female\nEducation: MBA Finance\nMobile: 9826888901\nGram: Jamgaon\nTahsil: Patan\nCity: Bhilai\nDistrict: Durg\nState: Chhattisgarh';
@@ -1970,9 +2084,23 @@
           id: 'm_bio_' + Date.now(), profileId: 'KSI-' + String(1001 + state.members.length), name,
           phone: document.getElementById('jPhone').value.trim(), aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false,
           oneLiner: '', relationType: relType, relatedRef: relRef,
+          dob: document.getElementById('jDob').value.trim(),
+          height: document.getElementById('jHeight').value.trim(),
+          complexion: document.getElementById('jComplexion').value.trim(),
+          caste: document.getElementById('jCaste').value.trim(),
+          religion: document.getElementById('jReligion').value.trim(),
+          diet: document.getElementById('jDiet').value.trim(),
+          language: document.getElementById('jLanguage').value.trim(),
+          education: document.getElementById('jEducation').value.trim(),
+          fatherName: father,
+          fatherOcc: document.getElementById('jFatherOcc').value.trim(),
+          motherName: document.getElementById('jMother').value.trim(),
+          motherOcc: document.getElementById('jMotherOcc').value.trim(),
+          address: document.getElementById('jAddress').value.trim(),
+          pincode: document.getElementById('jPincode').value.trim(),
           state: document.getElementById('jState').value.trim(), district: document.getElementById('jDistrict').value.trim(),
-          city: document.getElementById('jCity').value.trim(), tahsil: document.getElementById('jTahsil').value.trim() || 'Main', gram: document.getElementById('jGram').value.trim() || 'Main',
-          platform: 'Biodata', age: parseInt(document.getElementById('jAge').value, 10) || 25, gender,
+          city: document.getElementById('jCity').value.trim(), tahsil: document.getElementById('jTahsil').value.trim(), gram: document.getElementById('jGram').value.trim(),
+          platform: 'Biodata', age: parseInt(document.getElementById('jAge').value, 10) || '', gender,
           profession: document.getElementById('jProfession').value.trim(), marriageStatus: document.getElementById('jMarriage').value,
           isPremium: false, photo: makeAvatar(name, '#7c3aed')
         });
@@ -2052,7 +2180,20 @@
       });
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
 
-      switchTab('home');
+      try { history.replaceState({ tab: 'home' }, '', '#home'); } catch (e) {}
+      window.addEventListener('popstate', (ev) => {
+        const openModals = ['messageModal', 'memberModal', 'importReviewModal', 'quickContactModal', 'paymentModal', 'adhyakshModal', 'newsModal', 'oneLinerModal']
+          .filter(id => !document.getElementById(id).classList.contains('hidden'));
+        if (openModals.length) {
+          openModals.forEach(closeModal);
+          try { history.pushState({ tab: state.activeTab }, '', '#' + state.activeTab); } catch (e) {}
+          return;
+        }
+        const targetTab = (ev.state && ev.state.tab) ? ev.state.tab : 'home';
+        switchTab(targetTab, true);
+      });
+
+      switchTab('home', true);
       renderAll();
     });
   </script>
