@@ -345,6 +345,19 @@
         <div id="directoryCount" class="text-xs text-slate-500"></div>
       </div>
 
+      <!-- Admin Bulk Select & Delete Bar -->
+      <div id="dirBulkBar" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnDirSelectAll" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300">Select All</button>
+          <button id="btnDirClearSel" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300">Clear</button>
+          <span id="dirSelCount" class="text-xs font-bold text-rose-900">0 selected</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnDirHideSelected" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700">Hide Selected</button>
+          <button id="btnDirDeleteSelected" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-700 text-white hover:bg-rose-800">Delete Selected</button>
+        </div>
+      </div>
+
       <div id="directoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
@@ -779,7 +792,7 @@
       tempPhotoData: '', tempIdVerified: false, tempAdhyakshPhoto: '',
       focusMemberId: 'm1', shortlistedIds: ['m2'], interestedIds: [],
       showShortlistedOnly: false, marriageGenderFilter: '', myDnd: false,
-      stagedContacts: [], editingStagedIdx: -1
+      stagedContacts: [], editingStagedIdx: -1, selectedMemberIds: []
     };
 
     function loadState() {
@@ -995,13 +1008,21 @@
         return;
       }
       const isAdmin = state.role === 'admin';
+      const bulkBar = document.getElementById('dirBulkBar');
+      if (bulkBar) {
+        bulkBar.classList.toggle('hidden', !isAdmin);
+        document.getElementById('dirSelCount').textContent = `${state.selectedMemberIds.length} selected`;
+      }
       grid.innerHTML = list.map(m => {
         const pid = m.profileId || ('KSI-' + m.id.slice(-4).toUpperCase());
         const avail = isAvailableForMarriage(m);
-        const phoneStr = m.hidePhone ? '+91 ••••••' + (m.phone || '').slice(-4) : '+91 ' + m.phone;
+        const p10 = String(m.phone || '').replace(/\D/g, '').slice(-10);
+        const phoneStr = m.hidePhone ? '+91••••••' + p10.slice(-4) : '+91' + p10;
+        const isChecked = state.selectedMemberIds.includes(m.id);
         return `
-        <div data-profile-id="${m.id}" class="member-card-clickable cursor-pointer bg-white rounded-2xl border ${m.disputeFrozen ? 'border-amber-400 bg-amber-50/30' : m.hiddenByAdmin ? 'border-slate-300 opacity-60' : 'border-slate-200 hover:border-rose-300'} p-4 shadow-sm flex flex-col justify-between gap-2.5 transition">
+        <div data-profile-id="${m.id}" class="member-card-clickable cursor-pointer bg-white rounded-2xl border ${m.disputeFrozen ? 'border-amber-400 bg-amber-50/30' : m.hiddenByAdmin ? 'border-slate-300 opacity-60' : isChecked ? 'border-rose-500 ring-2 ring-rose-200' : 'border-slate-200 hover:border-rose-300'} p-4 shadow-sm flex flex-col justify-between gap-2.5 transition">
           <div class="flex items-start gap-3">
+            ${isAdmin ? `<input type="checkbox" data-dir-chk="${m.id}" class="chk-dir-member mt-1 w-4 h-4 accent-rose-600 shrink-0" ${isChecked ? 'checked' : ''} />` : ''}
             <img src="${m.photo || makeAvatar(m.name, '#be123c')}" alt="${m.name}" class="w-12 h-12 rounded-full object-cover border border-rose-100 shrink-0" />
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -1034,6 +1055,15 @@
         </div>`;
       }).join('');
 
+      grid.querySelectorAll('.chk-dir-member').forEach(chk => {
+        chk.addEventListener('click', (e) => e.stopPropagation());
+        chk.addEventListener('change', () => {
+          const id = chk.dataset.dirChk;
+          if (chk.checked) { if (!state.selectedMemberIds.includes(id)) state.selectedMemberIds.push(id); }
+          else state.selectedMemberIds = state.selectedMemberIds.filter(x => x !== id);
+          document.getElementById('dirSelCount').textContent = `${state.selectedMemberIds.length} selected`;
+        });
+      });
       grid.querySelectorAll('.member-card-clickable').forEach(card => card.addEventListener('click', () => openConnectModal(card.dataset.profileId)));
       grid.querySelectorAll('.btn-connect-member').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); openConnectModal(b.dataset.connectId); }));
       grid.querySelectorAll('.btn-tree-member').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); state.focusMemberId = b.dataset.treeId; switchTab('tree'); }));
@@ -1520,6 +1550,30 @@
         switchTab('directory');
       });
 
+      document.getElementById('btnDirSelectAll').addEventListener('click', () => {
+        state.selectedMemberIds = getFilteredMembers().map(m => m.id);
+        renderDirectory();
+      });
+      document.getElementById('btnDirClearSel').addEventListener('click', () => {
+        state.selectedMemberIds = [];
+        renderDirectory();
+      });
+      document.getElementById('btnDirHideSelected').addEventListener('click', () => {
+        if (!state.selectedMemberIds.length) { showToast('Select at least 1 member first.'); return; }
+        state.members.forEach(m => { if (state.selectedMemberIds.includes(m.id)) m.hiddenByAdmin = true; });
+        logAudit(`Admin hid ${state.selectedMemberIds.length} selected member(s).`);
+        state.selectedMemberIds = [];
+        saveState(); renderAll(); showToast('Selected members hidden.');
+      });
+      document.getElementById('btnDirDeleteSelected').addEventListener('click', () => {
+        if (!state.selectedMemberIds.length) { showToast('Select at least 1 member first.'); return; }
+        const count = state.selectedMemberIds.length;
+        state.members = state.members.filter(m => !state.selectedMemberIds.includes(m.id));
+        logAudit(`Admin bulk deleted ${count} selected member(s).`);
+        state.selectedMemberIds = [];
+        saveState(); renderAll(); showToast(`Deleted ${count} selected member(s)!`);
+      });
+
       document.getElementById('btnDirPinSearch').addEventListener('click', () => lookupPincode(document.getElementById('dirPincodeInput').value, 'filterState', null));
       ['filterSearch', 'filterState', 'filterDistrict', 'filterCity', 'filterTahsil', 'filterGram'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderDirectory);
@@ -1547,6 +1601,17 @@
         if (!raw) return '';
         const digits = String(raw).split(':::')[0].replace(/\D/g, '');
         return digits.length >= 10 ? digits.slice(-10) : '';
+      }
+
+      function formatNameFirstMiddleTitle(raw) {
+        const cleaned = String(raw || '').replace(/[_.,]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return 'Community Contact';
+        return cleaned.split(' ').slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+      }
+
+      function formatPhone91(raw) {
+        const p10 = extractPhone10(raw);
+        return p10 ? '+91' + p10 : '';
       }
 
       function createBlankMember(name, phone, source, extra) {
@@ -1606,8 +1671,8 @@
             <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
               <input type="checkbox" data-chk-idx="${idx}" class="chk-staged w-4 h-4 accent-rose-600 shrink-0" ${c.selected ? 'checked' : ''} />
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900 truncate">${c.name}</div>
-                <div class="text-[11px] text-slate-500">+91 ${c.phone}${c.state || c.city ? ' • ' + [c.city, c.state].filter(Boolean).join(', ') : ''}</div>
+                <div class="text-xs font-bold text-slate-900 truncate">Name- ${c.name}</div>
+                <div class="text-[11px] text-slate-600 font-semibold">Mobile:${formatPhone91(c.phone)}${c.state || c.city ? ' • ' + [c.city, c.state].filter(Boolean).join(', ') : ''}</div>
               </div>
             </label>
             <button type="button" data-edit-idx="${idx}" class="btn-edit-staged px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-300 hover:bg-slate-50 shrink-0">Edit</button>
@@ -1733,11 +1798,20 @@
         const r = new FileReader(); r.onload = (ev) => {
           const staged = [], seen = new Set();
           String(ev.target.result || '').split(/BEGIN:VCARD/i).forEach(card => {
-            const fm = card.match(/FN(?:;[^:]*)?:(.+)/i), tm = card.match(/TEL(?:;[^:]*)?:([+\d\s()-]+)/i);
+            const fm = card.match(/FN(?:;[^:]*)?:(.+)/i);
+            const nm = card.match(/^N(?:;[^:]*)?:([^\r\n]+)/im);
+            const tm = card.match(/TEL(?:;[^:]*)?:([+\d\s()-]+)/i);
+            let rawName = fm ? fm[1].trim() : '';
+            if (!rawName && nm && nm[1]) {
+              const parts = nm[1].split(';').map(s => s.trim()).filter(Boolean);
+              if (parts.length >= 2) rawName = [parts[1], parts[2] || '', parts[0]].filter(Boolean).join(' ');
+              else rawName = parts[0] || '';
+            }
+            const formattedName = formatNameFirstMiddleTitle(rawName);
             const p = tm && tm[1] ? extractPhone10(tm[1]) : '';
             if (p && !seen.has(p) && !state.members.some(m => m.phone === p)) {
               seen.add(p);
-              staged.push({ name: fm ? fm[1].trim() : 'Contact', phone: p, state: '', city: '', source: 'VCF Import', selected: true });
+              staged.push({ name: formattedName, phone: p, state: '', city: '', source: 'VCF Import', selected: true });
             }
           });
           e.target.value = '';
