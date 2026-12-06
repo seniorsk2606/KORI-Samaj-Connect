@@ -17,6 +17,21 @@
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #tab-directory, #tab-directory * {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    @media print {
+      body * { display: none !important; }
+      body::after {
+        content: "Directory Export & Printing is Blocked for Member Privacy.";
+        display: block !important;
+        padding: 40px;
+        font-size: 18px;
+        font-weight: bold;
+      }
+    }
   </style>
 </head>
 <body class="bg-rose-50/40 text-slate-800 min-h-screen flex flex-col">
@@ -24,12 +39,12 @@
   <!-- Top Header + Horizontal Navigation Bar (No 3-line drawer) -->
   <header class="bg-gradient-to-r from-rose-950 via-rose-900 to-pink-800 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center font-extrabold text-amber-200 text-xs">
+      <div id="brandHomeTrigger" role="button" tabindex="0" title="Go to Home Page" class="flex items-center gap-2.5 cursor-pointer group select-none">
+        <div class="w-9 h-9 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center font-extrabold text-amber-200 text-xs group-hover:scale-105 transition">
           🙏
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight">Kori Samaj India</h1>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight group-hover:text-amber-200 transition">Kori Samaj India</h1>
           <p class="text-[11px] text-rose-200">स्वागत है • एकता, परिवार और रिश्ते</p>
         </div>
       </div>
@@ -74,11 +89,17 @@
     </div>
   </header>
 
-  <!-- Status Strip -->
+  <!-- Status Strip + Admin Contact Panel -->
   <div id="statusBanner" class="bg-amber-50 border-b border-amber-200 text-amber-950 text-xs">
     <div class="max-w-6xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
       <div id="statusBannerText" class="flex items-center gap-1.5"></div>
-      <div id="statusBannerActions"></div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-100 border border-rose-200 text-[11px] text-rose-950">
+          <span>🛡️ Admin: <strong id="panelAdminName">श्री रामेश्वर कोरी</strong></span>
+          <a id="panelAdminPhone" href="tel:+919826000111" class="font-bold text-rose-700 underline">+91 9826000111</a>
+        </div>
+        <div id="statusBannerActions"></div>
+      </div>
     </div>
   </div>
 
@@ -198,7 +219,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-xl font-extrabold text-rose-950">Matches &amp; Biodata</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Tap any profile card to open full Biodata details popup.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Already uploaded biodatas ko filter lagakar dekhein ya naya biodata systematically register karein.</p>
         </div>
         <button id="btnToggleShortlisted" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
           <i data-lucide="heart" class="w-3.5 h-3.5"></i> <span id="shortlistBtnLabel">Shortlisted (0)</span>
@@ -207,19 +228,40 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-7 space-y-4">
+          <!-- Uploaded Biodata Filter Section -->
           <div class="bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-rose-950">🔍 Uploaded Biodata Filter Section</h3>
+              <button id="btnResetMatchFilters" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">Reset Filters</button>
+            </div>
             <div class="grid grid-cols-3 gap-2">
               <button type="button" data-mgender="" class="m-gender-btn py-2 rounded-xl border text-xs font-bold">All</button>
               <button type="button" data-mgender="Male" class="m-gender-btn py-2 rounded-xl border text-xs font-bold">👨 Male</button>
               <button type="button" data-mgender="Female" class="m-gender-btn py-2 rounded-xl border text-xs font-bold">👩 Female</button>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <input id="marriageMinAge" type="number" min="18" max="70" value="18" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50" />
-              <input id="marriageMaxAge" type="number" min="18" max="70" value="50" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50" />
-              <select id="marriageState" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50"></select>
-              <input id="marriageProfileId" type="text" placeholder="ID: KSI-1001" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50" />
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Min Age</label>
+                <input id="marriageMinAge" type="number" min="18" max="70" value="18" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Max Age</label>
+                <input id="marriageMaxAge" type="number" min="18" max="70" value="50" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">State</label>
+                <select id="marriageState" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-slate-50"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">District</label>
+                <select id="marriageDistrict" class="w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-slate-50"><option value="">All Districts</option></select>
+              </div>
             </div>
-            <input id="marriageSearch" type="text" placeholder="Search name, city, profession..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-slate-50" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="marriageTahsil" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50"><option value="">All Tahsils</option></select>
+              <input id="marriageProfileId" type="text" placeholder="ID: KSI-1001" class="rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-slate-50" />
+              <input id="marriageSearch" type="text" placeholder="Search name, city, education, job..." class="rounded-xl border border-slate-200 px-3 py-2 text-xs bg-slate-50" />
+            </div>
           </div>
 
           <div class="bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-2.5">
@@ -231,68 +273,183 @@
           </div>
 
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-900">Available Matches</h3>
-            <span id="matchesCountLabel" class="text-xs text-slate-500"></span>
+            <h3 class="text-sm font-extrabold text-slate-900">Uploaded Biodatas &amp; Available Matches</h3>
+            <span id="matchesCountLabel" class="text-xs font-semibold text-rose-700"></span>
           </div>
           <div id="marriageGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
         </div>
 
+        <!-- Systematic & Clean Biodata Registration Form -->
         <div class="lg:col-span-5 bg-white rounded-3xl border border-rose-100 p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sm text-rose-950">📄 Upload Biodata &amp; Register</h3>
-            <button id="btnLoadSampleBiodata" type="button" class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">Sample</button>
+            <button id="btnLoadSampleBiodata" type="button" class="text-[11px] font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Sample</button>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-medium text-slate-500 mb-1">Biodata Photo</label>
-              <input id="biodataImageInput" type="file" accept="image/*" class="w-full text-[11px] file:mr-1 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-amber-50 file:text-amber-700" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-medium text-slate-500 mb-1">Text (.txt)</label>
-              <input id="biodataFileInput" type="file" accept=".txt,text/plain" class="w-full text-[11px] file:mr-1 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-rose-50 file:text-rose-700" />
-            </div>
-          </div>
-          <div id="biodataImgPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-            <img id="biodataImgPreview" src="" alt="Biodata preview" class="max-h-36 rounded-lg object-contain mx-auto" />
-          </div>
-          <textarea id="biodataRawText" rows="4" placeholder="Paste WhatsApp biodata text here..." class="w-full rounded-xl border border-slate-200 p-2.5 text-xs bg-slate-50"></textarea>
-          <button id="btnParseBiodata" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600">Read Biodata &amp; Auto-Fill</button>
-
-          <form id="joinForm" class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="grid grid-cols-2 gap-2">
-              <input id="jName" required type="text" placeholder="Full Name *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jPhone" required type="tel" placeholder="Mobile *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jDob" type="text" placeholder="DOB (DD/MM/YYYY)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <div class="flex gap-1">
-                <input id="jAge" type="number" min="18" max="99" placeholder="Age" class="w-14 rounded-xl border border-slate-200 px-2 py-1.5 text-xs" />
-                <select id="jGender" class="flex-1 rounded-xl border border-slate-200 px-1.5 py-1.5 text-xs bg-white">
-                  <option value="Male">Male</option><option value="Female">Female</option>
-                </select>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Biodata Photo</label>
+                <input id="biodataImageInput" type="file" accept="image/*" class="w-full text-[11px] file:mr-1 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-amber-100 file:text-amber-800" />
               </div>
-              <input id="jHeight" type="text" placeholder="Height (e.g. 5ft 5in)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jComplexion" type="text" placeholder="Complexion (Medium/Fair)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jCaste" type="text" placeholder="Caste (e.g. Kori SC)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jReligion" type="text" placeholder="Religion (e.g. Hindu)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jDiet" type="text" placeholder="Diet (Veg / Non-Veg)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jLanguage" type="text" placeholder="Language (e.g. Hindi)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jEducation" type="text" placeholder="Education (e.g. 12th Pass)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jProfession" type="text" placeholder="Occupation (e.g. Civil Contractor)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jFather" type="text" placeholder="Father's Name (Tree)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jFatherOcc" type="text" placeholder="Father's Occupation" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jMother" type="text" placeholder="Mother's Name" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jMotherOcc" type="text" placeholder="Mother's Occupation" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <select id="jMarriage" class="col-span-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-white">
-                <option value="Looking for Match">Unmarried / Looking for Match</option>
-                <option value="Married">Married</option>
-              </select>
-              <input id="jAddress" type="text" placeholder="Full Address (Street, Area...)" class="col-span-2 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jPincode" type="text" maxlength="6" placeholder="PIN Code (auto-fills State/City)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jState" required type="text" placeholder="State *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jCity" required type="text" placeholder="City *" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jDistrict" type="text" placeholder="District (Optional)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jTahsil" type="text" placeholder="Tahsil (Optional)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
-              <input id="jGram" type="text" placeholder="Gram / Village (Optional)" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Text (.txt)</label>
+                <input id="biodataFileInput" type="file" accept=".txt,text/plain" class="w-full text-[11px] file:mr-1 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-rose-100 file:text-rose-800" />
+              </div>
             </div>
+            <div id="biodataImgPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-white p-2">
+              <img id="biodataImgPreview" src="" alt="Biodata preview" class="max-h-36 rounded-lg object-contain mx-auto" />
+            </div>
+            <textarea id="biodataRawText" rows="3" placeholder="Paste WhatsApp biodata text here..." class="w-full rounded-xl border border-slate-200 p-2.5 text-xs bg-white"></textarea>
+            <button id="btnParseBiodata" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-amber-500 text-white hover:bg-amber-600">Read Biodata &amp; Auto-Fill</button>
+          </div>
+
+          <form id="joinForm" class="space-y-3 pt-1">
+            <!-- Section 1: Personal -->
+            <div class="p-3 rounded-2xl bg-rose-50/40 border border-rose-100 space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-900">1. Personal Details</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Full Name *</label>
+                  <input id="jName" required type="text" placeholder="Full Name *" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Mobile Number *</label>
+                  <input id="jPhone" required type="tel" placeholder="10-digit Mobile *" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Date of Birth</label>
+                  <input id="jDob" type="text" placeholder="DD/MM/YYYY" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Age</label>
+                    <input id="jAge" type="number" min="18" max="99" placeholder="Age" class="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Gender</label>
+                    <select id="jGender" class="w-full rounded-xl border border-slate-200 bg-white px-1.5 py-1.5 text-xs">
+                      <option value="Male">Male</option><option value="Female">Female</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Height</label>
+                  <input id="jHeight" type="text" placeholder="e.g. 5ft 5in" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Complexion</label>
+                  <input id="jComplexion" type="text" placeholder="Medium / Fair" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Marital Status</label>
+                  <select id="jMarriage" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs">
+                    <option value="Looking for Match">Unmarried / Looking for Match</option>
+                    <option value="Married">Married</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Education & Community -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">2. Education, Career &amp; Samaj</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Education</label>
+                  <input id="jEducation" type="text" placeholder="e.g. Graduate / MBA" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Occupation</label>
+                  <input id="jProfession" type="text" placeholder="e.g. Engineer / Teacher" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Caste / Gotra</label>
+                  <input id="jCaste" type="text" placeholder="e.g. Kori SC" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Religion</label>
+                  <input id="jReligion" type="text" placeholder="e.g. Hindu" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Diet</label>
+                  <input id="jDiet" type="text" placeholder="Veg / Non-Veg" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Language</label>
+                  <input id="jLanguage" type="text" placeholder="e.g. Hindi" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Parents Details with Instant Character/Number/Symbol Auto-Search -->
+            <div class="p-3 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">3. Parents Details (Auto-Search)</span>
+                <span class="text-[10px] text-amber-700">Name, Mobile ya ID type karein</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="relative">
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Father Name / Mobile / ID</label>
+                  <input id="jFather" autocomplete="off" type="text" placeholder="Type any letter, digit, ID..." class="w-full rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-xs" />
+                  <div id="jFatherSuggest" class="hidden absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-slate-200 rounded-xl shadow-lg max-h-44 overflow-y-auto divide-y divide-slate-100"></div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Father Occupation</label>
+                  <input id="jFatherOcc" type="text" placeholder="Father's Occupation" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div class="relative">
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Mother Name / Mobile / ID</label>
+                  <input id="jMother" autocomplete="off" type="text" placeholder="Type any letter, digit, ID..." class="w-full rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-xs" />
+                  <div id="jMotherSuggest" class="hidden absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-slate-200 rounded-xl shadow-lg max-h-44 overflow-y-auto divide-y divide-slate-100"></div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Mother Occupation</label>
+                  <input id="jMotherOcc" type="text" placeholder="Mother's Occupation" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Location (MP, CG, UP Complete District & Tahsil Dropdowns) -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">4. Location &amp; Address</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">State *</label>
+                  <select id="jState" required class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs">
+                    <option value="">Select State *</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">District *</label>
+                  <select id="jDistrict" required class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs">
+                    <option value="">Select District</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Tahsil</label>
+                  <select id="jTahsil" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs">
+                    <option value="">Select Tahsil</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">City *</label>
+                  <input id="jCity" required type="text" placeholder="City *" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Gram / Village</label>
+                  <input id="jGram" type="text" placeholder="Gram / Village" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">PIN Code</label>
+                  <input id="jPincode" type="text" maxlength="6" placeholder="6-digit PIN" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Full Address (Hidden until Connect Reply)</label>
+                  <input id="jAddress" type="text" placeholder="Full Address (Street, Area...)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
+
             <div id="joinOtpBox" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
               <div class="flex items-center justify-between">
                 <span id="otpModeBadge" class="text-[11px] font-bold text-amber-900">Dev Mode: OTP Optional</span>
@@ -303,7 +460,7 @@
                 <input id="jOtpInput" type="text" maxlength="4" placeholder="OTP (optional)" class="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" />
               </div>
             </div>
-            <button id="btnJoinSubmit" type="submit" class="w-full py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Save to Matches &amp; Directory</button>
+            <button id="btnJoinSubmit" type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">Save to Matches &amp; Directory</button>
           </form>
         </div>
       </div>
@@ -494,7 +651,10 @@
               </select>
             </div>
           </div>
-          <input id="settingAdminWhatsapp" type="tel" placeholder="Admin WhatsApp Mobile" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="settingAdminName" type="text" placeholder="Admin Full Name (e.g. श्री रामेश्वर कोरी)" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm" />
+            <input id="settingAdminWhatsapp" type="tel" placeholder="Admin Contact / WhatsApp Mobile" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm" />
+          </div>
           <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
             <span class="text-xs font-semibold">Allow WhatsApp Group Contact Sync</span>
             <input id="settingAllowWaSync" type="checkbox" class="w-4 h-4 accent-emerald-600" />
@@ -580,10 +740,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="mName" required type="text" placeholder="Full Name *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           <input id="mPhone" required type="tel" placeholder="10-digit Mobile *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <input id="mState" required type="text" placeholder="State *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <select id="mState" required class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"><option value="">Select State *</option></select>
+          <select id="mDistrict" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"><option value="">Select District</option></select>
+          <select id="mTahsil" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white"><option value="">Select Tahsil</option></select>
           <input id="mCity" required type="text" placeholder="City *" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <input id="mDistrict" type="text" placeholder="District (Optional)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <input id="mTahsil" type="text" placeholder="Tahsil (Optional)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           <input id="mGram" type="text" placeholder="Gram / Village (Optional)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           <select id="mPlatform" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
             <option value="Direct">Direct</option><option value="WhatsApp">WhatsApp</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option>
@@ -756,6 +916,181 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
+    /* =========================================================
+       COMPLETE MASTER LOCATION DATA: CHHATTISGARH, MP, UP
+       ========================================================= */
+    const INDIA_LOCATION_DATA = {
+      "Chhattisgarh": {
+        "Balod": ["Balod", "Dondi", "Dondilohara", "Gunderdehi", "Gurur", "Arjunda"],
+        "Baloda Bazar": ["Baloda Bazar", "Bhatapara", "Kasdol", "Palari", "Simga", "Bilaigarh", "Sonakhan"],
+        "Balrampur": ["Balrampur", "Ramanujganj", "Kusmi", "Shankargarh", "Rajpur", "Wadrafnagar", "Samri"],
+        "Bastar": ["Jagdalpur", "Bastar", "Bakavand", "Lohandiguda", "Tokapal", "Darbha", "Bhanpuri"],
+        "Bemetara": ["Bemetara", "Berla", "Saja", "Thankhamharia", "Nawagarh", "Deokar"],
+        "Bijapur": ["Bijapur", "Bhairamgarh", "Bhopalpatnam", "Usoor"],
+        "Bilaspur": ["Bilaspur", "Bilha", "Masturi", "Kota", "Takhatpur", "Ratanpur", "Beltara", "Sipat"],
+        "Dantewada": ["Dantewada", "Gidam", "Katekalyan", "Kuakonda", "Bade Bacheli"],
+        "Dhamtari": ["Dhamtari", "Kurud", "Magarlod", "Nagri", "Bhakhara", "Kukrel"],
+        "Durg": ["Durg", "Patan", "Dhamdha", "Bhilai-3", "Ahiwara", "Bori"],
+        "Gariaband": ["Gariaband", "Chhura", "Mainpur", "Deobhog", "Rajim", "Amlipadar"],
+        "Gaurela-Pendra-Marwahi": ["Pendra Road", "Pendra", "Marwahi", "Sakola"],
+        "Janjgir-Champa": ["Janjgir", "Champa", "Akaltara", "Baloda", "Nawagarh", "Pamgarh", "Bamhnidih"],
+        "Jashpur": ["Jashpur", "Kunkuri", "Pathalgaon", "Bagicha", "Duldula", "Farsabahar", "Kansabel", "Manora"],
+        "Kabirdham": ["Kawardha", "Pandariya", "Bodla", "Sahaspur Lohara", "Rengakhar"],
+        "Kanker": ["Kanker", "Bhanupratappur", "Charama", "Antagarh", "Narharpur", "Pakhanjur", "Durgukondal"],
+        "Khairagarh-Chhuikhadan-Gandai": ["Khairagarh", "Chhuikhadan", "Gandai", "Salhewara"],
+        "Kondagaon": ["Kondagaon", "Farasgaon", "Keshkal", "Makdi", "Baderajpur"],
+        "Korba": ["Korba", "Katghora", "Pali", "Kartala", "Podi Uproda", "Darri", "Hardibazar"],
+        "Koriya": ["Baikunthpur", "Sonhat", "Patna"],
+        "Mahasamund": ["Mahasamund", "Saraipali", "Basna", "Pithora", "Bagbahara", "Komakhan"],
+        "Manendragarh-Chirmiri-Bharatpur": ["Manendragarh", "Chirmiri", "Bharatpur", "Khadgawan", "Kelhari"],
+        "Mohla-Manpur-Ambagarh Chowki": ["Mohla", "Manpur", "Ambagarh Chowki"],
+        "Mungeli": ["Mungeli", "Lormi", "Patharia", "Lalpur Thana"],
+        "Narayanpur": ["Narayanpur", "Orchha"],
+        "Raigarh": ["Raigarh", "Gharghoda", "Tamnar", "Lailunga", "Dharamjaigarh", "Kharsia", "Pusour"],
+        "Raipur": ["Raipur", "Arang", "Abhanpur", "Tilda", "Kharora", "Gobranawapara", "Dharsiwa", "Mandir Hasaud"],
+        "Rajnandgaon": ["Rajnandgaon", "Dongargarh", "Dongargaon", "Chhuriya", "Lal Bahadur Nagar"],
+        "Sakti": ["Sakti", "Malkharoda", "Jaijaipur", "Dabhra", "Hasaud", "Baradwar"],
+        "Sarangarh-Bilaigarh": ["Sarangarh", "Baramkela", "Bilaigarh", "Sariya", "Bhatgaon"],
+        "Sukma": ["Sukma", "Konta", "Chhindgarh", "Gadiras"],
+        "Surajpur": ["Surajpur", "Bhaiyathan", "Odagi", "Pratappur", "Premnagar", "Ramanujnagar"],
+        "Surguja": ["Ambikapur", "Lakhanpur", "Udaipur", "Lundra", "Sitapur", "Batauli", "Mainpat"]
+      },
+      "Madhya Pradesh": {
+        "Agar Malwa": ["Agar", "Badod", "Susner", "Nalkheda"],
+        "Alirajpur": ["Alirajpur", "Jobat", "Bhavra", "Sondwa", "Katthiwada"],
+        "Anuppur": ["Anuppur", "Kotma", "Jaithari", "Pushprajgarh"],
+        "Ashoknagar": ["Ashoknagar", "Chanderi", "Isagarh", "Mungaoli", "Shadora", "Piprai"],
+        "Balaghat": ["Balaghat", "Baihar", "Birsa", "Katangi", "Khairlanji", "Kirnapur", "Lalbarra", "Lanji", "Paraswada", "Tirodi", "Waraseoni"],
+        "Barwani": ["Barwani", "Sendhwa", "Rajpur", "Anjad", "Niwali", "Pansemal", "Pati", "Thikri", "Varla"],
+        "Betul": ["Betul", "Multai", "Amla", "Bhainsdehi", "Shahpur", "Chicholi", "Ghoradongri", "Athner"],
+        "Bhind": ["Bhind", "Ater", "Gohad", "Lahar", "Mehgaon", "Mihona", "Ron", "Gormi", "Mau"],
+        "Bhopal": ["Huzur", "Berasia", "Kolar"],
+        "Burhanpur": ["Burhanpur", "Nepanagar", "Khaknar"],
+        "Chhatarpur": ["Chhatarpur", "Nowgong", "Rajnagar", "Laundi", "Bijawar", "Bada Malhera", "Buxwaha", "Gaurihar", "Maharajpur"],
+        "Chhindwara": ["Chhindwara", "Parasia", "Junnardeo", "Tamia", "Amarwara", "Chaurai", "Bichhua", "Mohkhed", "Harrai", "Umreth"],
+        "Damoh": ["Damoh", "Hatta", "Patharia", "Jabera", "Tendukheda", "Batiyagarh", "Patera"],
+        "Datia": ["Datia", "Seondha", "Bhander", "Indergarh", "Baroni"],
+        "Dewas": ["Dewas", "Sonkatch", "Bagli", "Kannod", "Khategaon", "Tonk Khurd", "Hatpiplya", "Satwas"],
+        "Dhar": ["Dhar", "Badnawar", "Sardarpur", "Manawar", "Kukshi", "Dharampuri", "Gandhwani", "Dahi"],
+        "Dindori": ["Dindori", "Shahpura", "Bajag"],
+        "Guna": ["Guna", "Raghogarh", "Chachoura", "Aron", "Kumbhraj", "Bamori", "Maksoodangarh"],
+        "Gwalior": ["Gwalior", "Dabra", "Bhitarwar", "Chinour", "Morar", "Ghatigaon"],
+        "Harda": ["Harda", "Timarni", "Khirkiya", "Handiya", "Rehatgaon", "Sirali"],
+        "Indore": ["Indore", "Dr. Ambedkar Nagar (Mhow)", "Sanwer", "Depalpur", "Hatod", "Kanadia", "Bicholi Hapsi"],
+        "Jabalpur": ["Jabalpur", "Sihora", "Patan", "Majholi", "Kundam", "Panagar", "Shahpura"],
+        "Jhabua": ["Jhabua", "Thandla", "Petlawad", "Meghnagar", "Ranapur", "Rama"],
+        "Katni": ["Katni", "Murwara", "Vijayraghavgarh", "Barhi", "Bahoriband", "Dhimarkheda", "Rithi", "Badwara"],
+        "Khandwa": ["Khandwa", "Pandhana", "Punasa", "Harsud", "Khalwa"],
+        "Khargone": ["Khargone", "Maheshwar", "Kasrawad", "Barwaha", "Bhikangaon", "Segaon", "Gogaon", "Zirnya", "Bhagwanpura"],
+        "Maihar": ["Maihar", "Amarpatan", "Ramnagar"],
+        "Mandla": ["Mandla", "Nainpur", "Bichhiya", "Niwas", "Ghughri", "Narayanganj"],
+        "Mandsaur": ["Mandsaur", "Malhargarh", "Sitamau", "Garoth", "Bhanpura", "Shamgarh", "Daloda", "Suwasra"],
+        "Mauganj": ["Mauganj", "Hanumana", "Naigarhi"],
+        "Morena": ["Morena", "Ambah", "Porsa", "Joura", "Kailaras", "Sabalgarh", "Bamor"],
+        "Narmadapuram": ["Narmadapuram", "Itarsi", "Pipariya", "Sohagpur", "Babai", "Seoni Malwa", "Bankhedi", "Dolariya"],
+        "Narsinghpur": ["Narsinghpur", "Gadarwara", "Kareli", "Gotegaon", "Tendukheda"],
+        "Neemuch": ["Neemuch", "Jawad", "Manasa", "Singoli", "Jiran", "Rampura"],
+        "Niwari": ["Niwari", "Orchha", "Prithvipur"],
+        "Pandhurna": ["Pandhurna", "Sausar"],
+        "Panna": ["Panna", "Ajaygarh", "Gunnor", "Pawai", "Shahnagar", "Amanganj", "Devendranagar"],
+        "Raisen": ["Raisen", "Goharganj", "Begamganj", "Gairatganj", "Silwani", "Bareli", "Udaipura", "Badi", "Sultanpur"],
+        "Rajgarh": ["Rajgarh", "Biaora", "Narsinghgarh", "Sarangpur", "Khilchipur", "Jirapur", "Pachore"],
+        "Ratlam": ["Ratlam", "Jaora", "Alot", "Sailana", "Bajna", "Piploda", "Tal", "Rawti"],
+        "Rewa": ["Rewa", "Huzur", "Sirmour", "Teonthar", "Mauganj", "Gurh", "Raipur Karchuliyan", "Semariya", "Jawa"],
+        "Sagar": ["Sagar", "Bina", "Khurai", "Rehli", "Banda", "Deori", "Garhakota", "Rahatgarh", "Shahgarh", "Malthone"],
+        "Satna": ["Satna", "Raghurajnagar", "Nagod", "Unchehara", "Rampur Baghelan", "Majhgawan", "Birsinghpur", "Kotar"],
+        "Sehore": ["Sehore", "Ashta", "Ichhawar", "Nasrullaganj", "Budni", "Rehti", "Shyampur", "Jawar"],
+        "Seoni": ["Seoni", "Lakhnadon", "Ghansor", "Keolari", "Barghat", "Kurai", "Chhapara", "Dhanora"],
+        "Shahdol": ["Sohagpur", "Beohari", "Jaisinghnagar", "Jaitpur", "Gohparu"],
+        "Shajapur": ["Shajapur", "Shujalpur", "Kalapipal", "Moman Badodiya", "Gulana", "Polaykalan"],
+        "Sheopur": ["Sheopur", "Vijaypur", "Karahal", "Badoda", "Beerpur"],
+        "Shivpuri": ["Shivpuri", "Karera", "Pichhore", "Kolaras", "Pohri", "Narwar", "Khaniyadhana", "Badarwas", "Bairad"],
+        "Sidhi": ["Gopadbanas", "Churhat", "Rampur Naikin", "Majhauli", "Kusmi", "Sihawal", "Bahri"],
+        "Singrauli": ["Singrauli", "Chitrangi", "Deosar", "Mada", "Sarai"],
+        "Tikamgarh": ["Tikamgarh", "Jatara", "Baldeogarh", "Palera", "Khargapur", "Mohangarh", "Lidhora"],
+        "Ujjain": ["Ujjain", "Nagda", "Khachrod", "Mahidpur", "Tarana", "Barnagar", "Ghatiya", "Makdon"],
+        "Umaria": ["Bandhavgarh", "Pali", "Manpur", "Nowrozabad", "Chandia"],
+        "Vidisha": ["Vidisha", "Basoda", "Sironj", "Kurwai", "Lateri", "Gyaraspur", "Nateran", "Shamshabad", "Tyonda"]
+      },
+      "Uttar Pradesh": {
+        "Agra": ["Agra", "Etmadpur", "Kiraoli", "Kheragarh", "Fatehabad", "Bah"],
+        "Aligarh": ["Koil", "Khair", "Atrauli", "Iglas", "Gabhana"],
+        "Ambedkar Nagar": ["Akbarpur", "Tanda", "Jalalpur", "Alapur", "Bhiti"],
+        "Amethi": ["Amethi", "Gauriganj", "Musafirkhana", "Tiloi"],
+        "Amroha": ["Amroha", "Dhanaura", "Hasanpur", "Naugawan Sadat"],
+        "Auraiya": ["Auraiya", "Bidhuna", "Ajitmal"],
+        "Ayodhya": ["Sadar", "Bikapur", "Milkipur", "Rudauli", "Sohawal"],
+        "Azamgarh": ["Sadar", "Sagri", "Phulpur", "Lalganj", "Nizamabad", "Burhanpur", "Mehnagar", "Martinganj"],
+        "Baghpat": ["Baghpat", "Baraut", "Khekra"],
+        "Bahraich": ["Bahraich", "Nanpara", "Kaiserganj", "Mahsi", "Payagpur", "Mihipurwa"],
+        "Ballia": ["Ballia", "Bansdih", "Rasra", "Belthara Road", "Sikanderpur", "Bairia"],
+        "Balrampur": ["Balrampur", "Utraula", "Tulsipur"],
+        "Banda": ["Banda", "Baberu", "Naraini", "Atarra", "Pailani"],
+        "Barabanki": ["Nawabganj", "Ramnagar", "Fatehpur", "Ramsanehighat", "Haidergarh", "Sirauli Gauspur"],
+        "Bareilly": ["Bareilly", "Aonla", "Baheri", "Faridpur", "Meerganj", "Nawabganj"],
+        "Basti": ["Basti", "Harraiya", "Bhanpur", "Rudhauli"],
+        "Bhadohi": ["Gyanpur", "Bhadohi", "Aurai"],
+        "Bijnor": ["Bijnor", "Nagina", "Dhampur", "Najibabad", "Chandpur"],
+        "Budaun": ["Budaun", "Bisauli", "Sahaswan", "Dataganj", "Bilsi"],
+        "Bulandshahr": ["Bulandshahr", "Sikandrabad", "Khurja", "Anupshahr", "Debai", "Shikarpur", "Siana"],
+        "Chandauli": ["Chandauli", "Sakaldiha", "Chakia", "Mughalsarai (Pt. Deen Dayal Upadhyaya Nagar)", "Naugarh"],
+        "Chitrakoot": ["Karwi", "Mau", "Manikpur", "Rajapur"],
+        "Deoria": ["Deoria", "Salempur", "Rudrapur", "Barhaj", "Bhatpar Rani"],
+        "Etah": ["Etah", "Aliganj", "Jalesar"],
+        "Etawah": ["Etawah", "Bharthana", "Chakarnagar", "Jaswantnagar", "Saifai", "Takha"],
+        "Farrukhabad": ["Farrukhabad", "Kaimganj", "Amritpur"],
+        "Fatehpur": ["Fatehpur", "Bindki", "Khaga"],
+        "Firozabad": ["Firozabad", "Tundla", "Shikohabad", "Jasrana", "Sirsaganj"],
+        "Gautam Buddha Nagar": ["Dadri", "Jewar", "Sadar"],
+        "Ghaziabad": ["Ghaziabad", "Modinagar", "Loni"],
+        "Ghazipur": ["Ghazipur", "Saidpur", "Mohammadabad", "Zamania", "Jakhanian", "Seorai", "Kasimabad"],
+        "Gonda": ["Gonda", "Colonelganj", "Tarabganj", "Mankapur"],
+        "Gorakhpur": ["Sadar", "Chauri Chaura", "Bansgaon", "Khajni", "Campierganj", "Sahjanwa", "Gola"],
+        "Hamirpur": ["Hamirpur", "Rath", "Maudaha", "Sarila"],
+        "Hapur": ["Hapur", "Garhmukteshwar", "Dhaulana"],
+        "Hardoi": ["Hardoi", "Shahabad", "Sawayajpur", "Bilgram", "Sandila"],
+        "Hathras": ["Hathras", "Sadabad", "Sikandra Rao", "Sasni"],
+        "Jalaun": ["Orai", "Kalpi", "Konch", "Jalaun", "Madhogarh"],
+        "Jaunpur": ["Jaunpur", "Shahganj", "Machhlishahr", "Mariahu", "Kerakat", "Badlapur"],
+        "Jhansi": ["Jhansi", "Moth", "Garautha", "Mauranipur", "Tahrauli"],
+        "Kannauj": ["Kannauj", "Chhibramau", "Tirwa", "Haseran"],
+        "Kanpur Dehat": ["Akbarpur", "Bhognipur", "Derapur", "Rasulabad", "Sikandra", "Maitha"],
+        "Kanpur Nagar": ["Sadar", "Bilhaur", "Ghatampur", "Narwal"],
+        "Kasganj": ["Kasganj", "Patiyali", "Sahawar"],
+        "Kaushambi": ["Manjhanpur", "Chail", "Sirathu"],
+        "Kushinagar": ["Padrauna", "Hata", "Kasya", "Tamkuhi Raj", "Khadda", "Kaptanganj"],
+        "Lakhimpur Kheri": ["Lakhimpur", "Mohammadi", "Gola Gokaran Nath", "Nighasan", "Dhaurahara", "Palia", "Mitauli"],
+        "Lalitpur": ["Lalitpur", "Mehroni", "Talbehat", "Pali", "Madawara"],
+        "Lucknow": ["Lucknow", "Mohanlalganj", "Malihabad", "Bakshi Ka Talab", "Sarojini Nagar"],
+        "Maharajganj": ["Maharajganj", "Pharenda", "Nautanwa", "Nichlaul"],
+        "Mahoba": ["Mahoba", "Charkhari", "Kulpahar"],
+        "Mainpuri": ["Mainpuri", "Bhongaon", "Karhal", "Kishni", "Ghiror", "Kurawali"],
+        "Mathura": ["Mathura", "Chhata", "Mant", "Mahavan", "Goverdhan"],
+        "Mau": ["Mau", "Ghosi", "Muhammadabad Gohna", "Madhuban"],
+        "Meerut": ["Meerut", "Mawana", "Sardhana"],
+        "Mirzapur": ["Mirzapur", "Chunar", "Lalganj", "Marihan"],
+        "Moradabad": ["Moradabad", "Bilari", "Thakurdwara", "Kanth"],
+        "Muzaffarnagar": ["Muzaffarnagar", "Budhana", "Jansath", "Khatauli"],
+        "Pilibhit": ["Pilibhit", "Bisalpur", "Puranpur", "Amaria", "Kalonagar"],
+        "Pratapgarh": ["Pratapgarh", "Kunda", "Patti", "Lalganj", "Raniganj"],
+        "Prayagraj": ["Sadar", "Soraon", "Phulpur", "Handia", "Karchhana", "Bara", "Meja", "Koraon"],
+        "Raebareli": ["Raebareli", "Dalmau", "Lalganj", "Maharajganj", "Salon", "Unchahar"],
+        "Rampur": ["Rampur", "Bilaspur", "Milak", "Shahabad", "Suar", "Tanda"],
+        "Saharanpur": ["Saharanpur", "Deoband", "Nakur", "Behat", "Rampur Maniharan"],
+        "Sambhal": ["Sambhal", "Chandausi", "Gunnour"],
+        "Sant Kabir Nagar": ["Khalilabad", "Mehdawal", "Dhanghata"],
+        "Shahjahanpur": ["Shahjahanpur", "Tilhar", "Powayan", "Jalalabad", "Kalan"],
+        "Shamli": ["Shamli", "Kairana", "Un"],
+        "Shravasti": ["Bhinga", "Ikauna", "Jamunaha"],
+        "Siddharthnagar": ["Naugarh", "Bansi", "Domariyaganj", "Itwa", "Shohratgarh"],
+        "Sitapur": ["Sitapur", "Biswan", "Misrikh", "Laharpur", "Mahmudabad", "Sidhauli", "Maholi"],
+        "Sonbhadra": ["Robertsganj", "Ghorawal", "Duddhi", "Obra"],
+        "Sultanpur": ["Sultanpur", "Kadipur", "Lambhua", "Jaisinghpur", "Baldirai"],
+        "Unnao": ["Unnao", "Hasanganj", "Safipur", "Purwa", "Bighapur", "Bangarmau"],
+        "Varanasi": ["Sadar", "Pindra", "Raja Talab"]
+      }
+    };
+
     const DAILY_SUVICHAR = [
       "संगठन में ही शक्ति है — जब पूरा कोरी समाज एक साथ चलता है, तो हर परिवार मजबूत होता है।",
       "संस्कार, शिक्षा और सहयोग — यही एक समृद्ध समाज की सबसे मजबूत नींव हैं।",
@@ -765,13 +1100,13 @@
     ];
 
     const DEFAULT_MEMBERS = [
-      { id: 'm1', profileId: 'KSI-1001', name: 'Aarav Kori', phone: '9826111201', aadhaar: '412389012345', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: 'Son', relatedRef: 'KSI-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 27, gender: 'Male', profession: 'Software Engineer', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Looking for an educated, family-oriented partner.', photo: makeAvatar('Aarav Kori', '#be123c') },
-      { id: 'm2', profileId: 'KSI-1002', name: 'Priya Verma', phone: '9826222304', aadhaar: '512389012304', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Abhanpur', gram: 'Kendri', platform: 'Instagram', age: 24, gender: 'Female', profession: 'School Teacher', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Simple, caring nature and respects elders.', photo: makeAvatar('Priya Verma', '#db2777') },
-      { id: 'm3', profileId: 'KSI-1003', name: 'Vikram Mahour', phone: '9826333409', aadhaar: '612389013409', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Durg', city: 'Bhilai', tahsil: 'Patan', gram: 'Jamgaon', platform: 'Facebook', age: 34, gender: 'Male', profession: 'Agri Business', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Vikram Mahour', '#059669') },
-      { id: 'm4', profileId: 'KSI-1004', name: 'Neha Shakya', phone: '9826444512', aadhaar: '712389014512', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Madhya Pradesh', district: 'Gwalior', city: 'Gwalior', tahsil: 'Gwalior', gram: 'Morar', platform: 'WhatsApp', age: 26, gender: 'Female', profession: 'Pharmacist', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Believe in mutual respect and family values.', photo: makeAvatar('Neha Shakya', '#7c3aed') },
-      { id: 'm5', profileId: 'KSI-1005', name: 'Rohan Panthi', phone: '9826555618', aadhaar: '812389015618', idVerified: false, dnd: true, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Uttar Pradesh', district: 'Lucknow', city: 'Lucknow', tahsil: 'Mohanlalganj', gram: 'Gosainganj', platform: 'Direct', age: 29, gender: 'Male', profession: 'Chartered Accountant', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: '', photo: makeAvatar('Rohan Panthi', '#0284c7') },
-      { id: 'm7', profileId: 'KSI-1007', name: 'Mahesh Kori', phone: '9826111000', aadhaar: '412389010001', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 54, gender: 'Male', profession: 'Farmer & Elder', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Mahesh Kori', '#1e40af') },
-      { id: 'm8', profileId: 'KSI-1008', name: 'Kavita Kori', phone: '9826111002', aadhaar: '412389010002', idVerified: true, dnd: true, hidePhone: true, hiddenByAdmin: false, disputeFrozen: false, relationType: 'Spouse', relatedRef: 'KSI-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 50, gender: 'Female', profession: 'Homemaker', marriageStatus: 'Married', isPremium: false, oneLiner: '', photo: makeAvatar('Kavita Kori', '#be185d') }
+      { id: 'm1', profileId: 'KSI-1001', name: 'Aarav Kori', phone: '9826111201', address: 'Ward 12, Station Road, Arang', aadhaar: '412389012345', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: 'Son', relatedRef: 'KSI-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 27, gender: 'Male', profession: 'Software Engineer', education: 'B.Tech CS', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Looking for an educated, family-oriented partner.', photo: makeAvatar('Aarav Kori', '#be123c') },
+      { id: 'm2', profileId: 'KSI-1002', name: 'Priya Verma', phone: '9826222304', address: 'Near Bus Stand, Kendri, Abhanpur', aadhaar: '512389012304', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Abhanpur', gram: 'Kendri', platform: 'Instagram', age: 24, gender: 'Female', profession: 'School Teacher', education: 'M.A., B.Ed', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Simple, caring nature and respects elders.', photo: makeAvatar('Priya Verma', '#db2777') },
+      { id: 'm3', profileId: 'KSI-1003', name: 'Vikram Mahour', phone: '9826333409', address: 'Main Chowk, Jamgaon, Patan', aadhaar: '612389013409', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Durg', city: 'Bhilai', tahsil: 'Patan', gram: 'Jamgaon', platform: 'Facebook', age: 34, gender: 'Male', profession: 'Agri Business', education: 'B.Com', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Vikram Mahour', '#059669') },
+      { id: 'm4', profileId: 'KSI-1004', name: 'Neha Shakya', phone: '9826444512', address: '7 No. Chauraha, Morar, Gwalior', aadhaar: '712389014512', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Madhya Pradesh', district: 'Gwalior', city: 'Gwalior', tahsil: 'Morar', gram: 'Morar', platform: 'WhatsApp', age: 26, gender: 'Female', profession: 'Pharmacist', education: 'B.Pharm', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Believe in mutual respect and family values.', photo: makeAvatar('Neha Shakya', '#7c3aed') },
+      { id: 'm5', profileId: 'KSI-1005', name: 'Rohan Panthi', phone: '9826555618', address: 'Gosainganj Market, Mohanlalganj, Lucknow', aadhaar: '812389015618', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Uttar Pradesh', district: 'Lucknow', city: 'Lucknow', tahsil: 'Mohanlalganj', gram: 'Gosainganj', platform: 'Direct', age: 29, gender: 'Male', profession: 'Chartered Accountant', education: 'CA', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: '', photo: makeAvatar('Rohan Panthi', '#0284c7') },
+      { id: 'm7', profileId: 'KSI-1007', name: 'Mahesh Kori', phone: '9826111000', address: 'Ward 12, Station Road, Arang', aadhaar: '412389010001', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 54, gender: 'Male', profession: 'Farmer & Elder', education: 'Graduate', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Mahesh Kori', '#1e40af') },
+      { id: 'm8', profileId: 'KSI-1008', name: 'Kavita Kori', phone: '9826111002', address: 'Ward 12, Station Road, Arang', aadhaar: '412389010002', idVerified: true, dnd: true, hidePhone: true, hiddenByAdmin: false, disputeFrozen: false, relationType: 'Spouse', relatedRef: 'KSI-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 50, gender: 'Female', profession: 'Homemaker', education: '12th', marriageStatus: 'Married', isPremium: false, oneLiner: '', photo: makeAvatar('Kavita Kori', '#be185d') }
     ];
 
     const DEFAULT_ADHYAKSH = [
@@ -786,13 +1121,14 @@
 
     const DEFAULT_SETTINGS = {
       allowMessaging: true, premiumOnlyMessaging: true, premiumRate: 199, premiumCycle: 'Monthly',
+      adminName: 'श्री रामेश्वर कोरी',
       adminWhatsappPhone: '9826000111', allowWaGroupSync: true, requireOtpForJoin: false,
       upiId: 'korisamaj@upi', bankName: 'State Bank of India', accHolder: 'Kori Samaj India Trust',
       accNo: '30987654321', ifsc: 'SBIN0001234', gatewayUrl: '', customQrData: '',
       welcomeMessage: '🙏 नमस्ते! आपका Kori Samaj India डिजिटल परिवार में स्वागत है। कृपया अपना प्रोफाइल और परिवार की जानकारी अपडेट करें।'
     };
 
-    const STORAGE_KEY = 'korisamaj_india_v4_state';
+    const STORAGE_KEY = 'korisamaj_india_v5_state';
     let state = {
       role: 'admin', activeTab: 'home',
       members: JSON.parse(JSON.stringify(DEFAULT_MEMBERS)),
@@ -802,6 +1138,7 @@
       settings: { ...DEFAULT_SETTINGS },
       tempPhotoData: '', tempIdVerified: false, tempAdhyakshPhoto: '',
       focusMemberId: 'm1', shortlistedIds: ['m2'], interestedIds: [],
+      acceptedConnections: ['m2'], // Members who have replied/accepted Connect request (Address unlocked)
       showShortlistedOnly: false, marriageGenderFilter: '', myDnd: false,
       stagedContacts: [], editingStagedIdx: -1, selectedMemberIds: []
     };
@@ -819,6 +1156,7 @@
           if (p.role) state.role = p.role;
           if (Array.isArray(p.shortlistedIds)) state.shortlistedIds = p.shortlistedIds;
           if (Array.isArray(p.interestedIds)) state.interestedIds = p.interestedIds;
+          if (Array.isArray(p.acceptedConnections)) state.acceptedConnections = p.acceptedConnections;
         }
       } catch (e) {}
     }
@@ -827,7 +1165,8 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           role: state.role, members: state.members, adhyaksh: state.adhyaksh, news: state.news,
-          auditLog: state.auditLog, settings: state.settings, shortlistedIds: state.shortlistedIds, interestedIds: state.interestedIds
+          auditLog: state.auditLog, settings: state.settings, shortlistedIds: state.shortlistedIds,
+          interestedIds: state.interestedIds, acceptedConnections: state.acceptedConnections
         }));
       } catch (e) {}
     }
@@ -856,9 +1195,54 @@
       return state.role === 'admin' ? state.members : state.members.filter(m => !m.hiddenByAdmin && !m.disputeFrozen);
     }
 
+    /* =========================================================
+       STEP-BY-STEP BACK NAVIGATION (APP + WEBSITE)
+       ========================================================= */
+    const actionHistoryStack = [];
+
+    function recordActionStep(stepObj) {
+      const last = actionHistoryStack[actionHistoryStack.length - 1];
+      if (last && JSON.stringify(last) === JSON.stringify(stepObj)) return;
+      actionHistoryStack.push(stepObj);
+      try { history.pushState(stepObj, '', '#' + (stepObj.tab || state.activeTab)); } catch (e) {}
+    }
+
+    function closeTopModal() {
+      const modalOrder = ['messageModal', 'memberModal', 'importReviewModal', 'quickContactModal', 'paymentModal', 'adhyakshModal', 'newsModal', 'oneLinerModal'];
+      for (const id of modalOrder) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function stepBackAction() {
+      if (closeTopModal()) return true;
+      if (actionHistoryStack.length > 1) {
+        actionHistoryStack.pop();
+        const prev = actionHistoryStack[actionHistoryStack.length - 1];
+        if (prev && prev.tab) {
+          switchTab(prev.tab, true);
+          if (prev.focusMemberId) {
+            state.focusMemberId = prev.focusMemberId;
+            if (prev.tab === 'tree') renderTree();
+          }
+          return true;
+        }
+      }
+      if (state.activeTab !== 'home') {
+        switchTab('home', true);
+        return true;
+      }
+      return false;
+    }
+
     function switchTab(tabId, skipHistory) {
-      if (!skipHistory && state.activeTab !== tabId) {
-        try { history.pushState({ tab: tabId }, '', '#' + tabId); } catch (e) {}
+      if (!skipHistory) {
+        recordActionStep({ tab: tabId, focusMemberId: tabId === 'tree' ? state.focusMemberId : undefined });
       }
       state.activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -877,7 +1261,64 @@
       renderAdhyaksh();
     }
 
+    /* =========================================================
+       ADMIN CONTACT PANEL + DIRECTORY SECURITY & PRIVACY HELPERS
+       ========================================================= */
+    function syncAdminContactPanel() {
+      const adminName = state.settings.adminName || 'श्री रामेश्वर कोरी';
+      const cleanPhone = String(state.settings.adminWhatsappPhone || '9826000111').replace(/\D/g, '');
+      const nameEl = document.getElementById('panelAdminName');
+      const phoneEl = document.getElementById('panelAdminPhone');
+      if (nameEl) nameEl.textContent = adminName;
+      if (phoneEl) {
+        phoneEl.textContent = '+91 ' + cleanPhone;
+        phoneEl.href = 'tel:+91' + cleanPhone;
+      }
+    }
+
+    function applyDirectorySecurity() {
+      const isAdmin = state.role === 'admin';
+      // Block Directory Export for all non-admin users
+      ['btnShareDirectory', 'btnExportAllVcf'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.toggle('hidden', !isAdmin);
+        btn.disabled = !isAdmin;
+      });
+      try {
+        if (window.Capacitor?.Plugins?.PrivacyScreen) {
+          window.Capacitor.Plugins.PrivacyScreen.enable();
+        }
+      } catch (e) {}
+    }
+
+    function getMemberPrivacyInfo(m) {
+      const isAdmin = state.role === 'admin';
+      const isPremium = state.role === 'premium' || isAdmin;
+      const hasConnectReply = state.acceptedConnections.includes(m.id) || isAdmin;
+      const p10 = String(m.phone || '').replace(/\D/g, '').slice(-10);
+
+      // Phone visible ONLY to Premium members (and Admin)
+      const canSeePhone = isPremium && (!m.hidePhone || isAdmin);
+      const phoneDisplay = canSeePhone
+        ? '+91 ' + p10
+        : '🔒 Mobile Hidden (Premium Only)';
+
+      // Address visible ONLY after Connect Reply received (or Admin)
+      const fullAddr = m.address || [m.gram, m.tahsil, m.city, m.district, m.state].filter(Boolean).join(', ');
+      const addressDisplay = hasConnectReply
+        ? (fullAddr || 'Address not entered')
+        : '🔒 Address Hidden (Connect Reply ke baad show hoga)';
+
+      // Broad location (District/State) for directory search context
+      const broadLoc = [m.tahsil, m.district, m.state].filter(Boolean).join(', ') || 'Location pending';
+
+      return { canSeePhone, phoneDisplay, hasConnectReply, addressDisplay, broadLoc };
+    }
+
     function renderStatusBanner() {
+      syncAdminContactPanel();
+      applyDirectorySecurity();
       const s = state.settings;
       const msg = !s.allowMessaging ? 'Direct messaging paused by Admin.'
         : s.premiumOnlyMessaging ? `Messaging: <strong>Premium Only</strong> (₹${s.premiumRate}/${s.premiumCycle})`
@@ -890,19 +1331,53 @@
       lucide.createIcons();
     }
 
+    /* =========================================================
+       MASTER LOCATION HELPERS (MP, CG, UP + EXISTING MEMBER VALUES)
+       ========================================================= */
+    function getAllStatesList(vis) {
+      const set = new Set([...Object.keys(INDIA_LOCATION_DATA), ...vis.map(m => m.state).filter(Boolean)]);
+      return [...set].sort();
+    }
+
+    function getDistrictsForState(st, vis) {
+      const set = new Set([
+        ...(st && INDIA_LOCATION_DATA[st] ? Object.keys(INDIA_LOCATION_DATA[st]) : []),
+        ...vis.filter(m => !st || m.state === st).map(m => m.district).filter(Boolean)
+      ]);
+      return [...set].sort();
+    }
+
+    function getTahsilsForDistrict(st, dt, vis) {
+      const set = new Set([
+        ...(st && dt && INDIA_LOCATION_DATA[st]?.[dt] ? INDIA_LOCATION_DATA[st][dt] : []),
+        ...vis.filter(m => (!st || m.state === st) && (!dt || m.district === dt)).map(m => m.tahsil).filter(Boolean)
+      ]);
+      return [...set].sort();
+    }
+
     function uniqueVals(list, key) { return [...new Set(list.map(m => m[key]).filter(Boolean))].sort(); }
     function populateSelect(id, options, placeholder, keepVal) {
       const sel = document.getElementById(id);
+      if (!sel) return;
       const prev = keepVal !== undefined ? keepVal : sel.value;
       sel.innerHTML = `<option value="">${placeholder}</option>` + options.map(v => `<option value="${v}">${v}</option>`).join('');
       sel.value = options.includes(prev) ? prev : '';
+    }
+
+    function syncFormLocationDropdowns(stateId, distId, tahsilId, keepState, keepDist, keepTahsil) {
+      const vis = state.members || [];
+      populateSelect(stateId, getAllStatesList(vis), 'Select State *', keepState);
+      const st = document.getElementById(stateId).value;
+      populateSelect(distId, getDistrictsForState(st, vis), 'Select District', keepDist);
+      const dt = document.getElementById(distId).value;
+      populateSelect(tahsilId, getTahsilsForDistrict(st, dt, vis), 'Select Tahsil', keepTahsil);
     }
 
     function renderHome() {
       const vis = visibleMembers();
       document.getElementById('homeStatMembers').textContent = vis.length;
       document.getElementById('homeStatMatches').textContent = vis.filter(isAvailableForMarriage).length;
-      document.getElementById('homeStatStates').textContent = uniqueVals(vis, 'state').length;
+      document.getElementById('homeStatStates').textContent = getAllStatesList(vis).length;
 
       const now = new Date();
       document.getElementById('suvicharDate').textContent = now.toISOString().slice(0, 10);
@@ -932,19 +1407,19 @@
     function updateHomeCascade() {
       const vis = visibleMembers();
       const hs = document.getElementById('homeStateSelect').value;
-      populateSelect('homeStateSelect', uniqueVals(vis, 'state'), 'Select State...', hs);
+      populateSelect('homeStateSelect', getAllStatesList(vis), 'Select State...', hs);
       const wrap = document.getElementById('homeInternalFilters');
       if (!hs) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
       const byS = vis.filter(m => m.state === hs);
       const hd = document.getElementById('homeDistrictSelect').value;
-      populateSelect('homeDistrictSelect', uniqueVals(byS, 'district'), 'All Districts', hd);
+      populateSelect('homeDistrictSelect', getDistrictsForState(hs, vis), 'All Districts', hd);
       const byD = hd ? byS.filter(m => m.district === hd) : byS;
       const hc = document.getElementById('homeCitySelect').value;
       populateSelect('homeCitySelect', uniqueVals(byD, 'city'), 'All Cities', hc);
       const byC = hc ? byD.filter(m => m.city === hc) : byD;
       const ht = document.getElementById('homeTahsilSelect').value;
-      populateSelect('homeTahsilSelect', uniqueVals(byC, 'tahsil'), 'All Tahsils', ht);
+      populateSelect('homeTahsilSelect', getTahsilsForDistrict(hs, hd, vis), 'All Tahsils', ht);
       const byT = ht ? byC.filter(m => m.tahsil === ht) : byC;
       populateSelect('homeGramSelect', uniqueVals(byT, 'gram'), 'All Grams');
     }
@@ -975,19 +1450,19 @@
     function updateLocationDropdowns() {
       const vis = visibleMembers();
       const fState = document.getElementById('filterState').value;
-      populateSelect('filterState', uniqueVals(vis, 'state'), 'Select State...', fState);
+      populateSelect('filterState', getAllStatesList(vis), 'Select State...', fState);
       const wrap = document.getElementById('dirInternalFilters');
       if (!fState) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
       const byState = vis.filter(m => m.state === fState);
       const fDistrict = document.getElementById('filterDistrict').value;
-      populateSelect('filterDistrict', uniqueVals(byState, 'district'), 'All Districts', fDistrict);
+      populateSelect('filterDistrict', getDistrictsForState(fState, vis), 'All Districts', fDistrict);
       const byDistrict = fDistrict ? byState.filter(m => m.district === fDistrict) : byState;
       const fCity = document.getElementById('filterCity').value;
       populateSelect('filterCity', uniqueVals(byDistrict, 'city'), 'All Cities', fCity);
       const byCity = fCity ? byDistrict.filter(m => m.city === fCity) : byDistrict;
       const fTahsil = document.getElementById('filterTahsil').value;
-      populateSelect('filterTahsil', uniqueVals(byCity, 'tahsil'), 'All Tahsils', fTahsil);
+      populateSelect('filterTahsil', getTahsilsForDistrict(fState, fDistrict, vis), 'All Tahsils', fTahsil);
       const byTahsil = fTahsil ? byCity.filter(m => m.tahsil === fTahsil) : byCity;
       populateSelect('filterGram', uniqueVals(byTahsil, 'gram'), 'All Grams');
     }
@@ -1000,9 +1475,10 @@
       const fCity = document.getElementById('filterCity').value;
       const fTahsil = document.getElementById('filterTahsil').value;
       const fGram = document.getElementById('filterGram').value;
+      const canSearchPhone = state.role === 'premium' || state.role === 'admin';
       return vis.filter(m => {
         const pid = (m.profileId || m.id || '').toLowerCase();
-        if (q && !m.name.toLowerCase().includes(q) && !m.phone.includes(q) && !pid.includes(q)) return false;
+        if (q && !m.name.toLowerCase().includes(q) && !(canSearchPhone && m.phone.includes(q)) && !pid.includes(q)) return false;
         if (fState && m.state !== fState) return false;
         if (fDistrict && m.district !== fDistrict) return false;
         if (fCity && m.city !== fCity) return false;
@@ -1014,6 +1490,7 @@
 
     function renderDirectory() {
       updateLocationDropdowns();
+      applyDirectorySecurity();
       const list = getFilteredMembers();
       document.getElementById('directoryCount').textContent = `Showing ${list.length} of ${visibleMembers().length} members`;
       const grid = document.getElementById('directoryGrid');
@@ -1030,8 +1507,7 @@
       grid.innerHTML = list.map(m => {
         const pid = m.profileId || ('KSI-' + m.id.slice(-4).toUpperCase());
         const avail = isAvailableForMarriage(m);
-        const p10 = String(m.phone || '').replace(/\D/g, '').slice(-10);
-        const phoneStr = m.hidePhone ? '+91••••••' + p10.slice(-4) : '+91' + p10;
+        const priv = getMemberPrivacyInfo(m);
         const isChecked = state.selectedMemberIds.includes(m.id);
         return `
         <div data-profile-id="${m.id}" class="member-card-clickable relative select-none cursor-pointer bg-white rounded-2xl border ${m.disputeFrozen ? 'border-amber-400 bg-amber-50/30' : m.hiddenByAdmin ? 'border-slate-300 opacity-60' : isChecked ? 'border-rose-600 ring-2 ring-rose-300 bg-rose-50/30' : 'border-slate-200 hover:border-rose-300'} p-4 shadow-sm flex flex-col justify-between gap-2.5 transition">
@@ -1048,8 +1524,9 @@
                 </div>
               </div>
               <h3 class="font-bold text-slate-900 text-sm truncate mt-1">${m.name}</h3>
-              <p class="text-xs font-semibold text-rose-700">${phoneStr}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">${[m.gram, m.tahsil, m.city, m.district, m.state].filter(Boolean).join(', ') || 'Location not added'}</p>
+              <p class="text-xs font-semibold ${priv.canSeePhone ? 'text-rose-700' : 'text-slate-500'}">${priv.phoneDisplay}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${priv.broadLoc}</p>
+              <p class="text-[10px] ${priv.hasConnectReply ? 'text-emerald-700 font-semibold' : 'text-amber-700'} mt-0.5 truncate">${priv.addressDisplay}</p>
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -1059,7 +1536,7 @@
             ${m.disputeFrozen ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white">Dispute Frozen</span>' : ''}
           </div>
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-            <button data-connect-id="${m.id}" class="btn-connect-member flex-1 py-1.5 rounded-xl text-xs font-bold ${m.dnd ? 'bg-slate-200 text-slate-600' : 'bg-rose-600 text-white'}">${m.dnd ? 'DND' : 'Connect'}</button>
+            <button data-connect-id="${m.id}" class="btn-connect-member flex-1 py-1.5 rounded-xl text-xs font-bold ${m.dnd ? 'bg-slate-200 text-slate-600' : 'bg-rose-600 text-white'}">${m.dnd ? 'DND' : priv.hasConnectReply ? '✓ Connected' : 'Connect'}</button>
             <button data-tree-id="${m.id}" class="btn-tree-member px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Tree</button>
             ${isAdmin ? `
               <button data-edit-id="${m.id}" class="btn-edit-member px-2 py-1.5 rounded-xl text-[11px] font-semibold border border-slate-300">Edit</button>
@@ -1126,7 +1603,15 @@
 
       const marriagePool = visibleMembers().filter(isAvailableForMarriage);
       const mStateSel = document.getElementById('marriageState');
-      populateSelect('marriageState', uniqueVals(marriagePool, 'state'), 'All States', mStateSel.value);
+      const mDistSel = document.getElementById('marriageDistrict');
+      const mTahSel = document.getElementById('marriageTahsil');
+
+      populateSelect('marriageState', getAllStatesList(marriagePool), 'All States', mStateSel.value);
+      const selSt = mStateSel.value;
+      populateSelect('marriageDistrict', getDistrictsForState(selSt, marriagePool), 'All Districts', mDistSel.value);
+      const selDt = mDistSel.value;
+      populateSelect('marriageTahsil', getTahsilsForDistrict(selSt, selDt, marriagePool), 'All Tahsils', mTahSel.value);
+
       document.getElementById('shortlistBtnLabel').textContent = `Shortlisted (${state.shortlistedIds.length})`;
 
       const olPool = marriagePool.filter(m => m.oneLiner);
@@ -1157,6 +1642,8 @@
       const minAge = parseInt(document.getElementById('marriageMinAge').value, 10) || 18;
       const maxAge = parseInt(document.getElementById('marriageMaxAge').value, 10) || 99;
       const st = mStateSel.value;
+      const dt = mDistSel.value;
+      const th = mTahSel.value;
       const pidQ = document.getElementById('marriageProfileId').value.trim().toLowerCase();
       const q = document.getElementById('marriageSearch').value.trim().toLowerCase();
 
@@ -1165,16 +1652,18 @@
         if (state.marriageGenderFilter && m.gender !== state.marriageGenderFilter) return false;
         if (m.age < minAge || m.age > maxAge) return false;
         if (st && m.state !== st) return false;
+        if (dt && m.district !== dt) return false;
+        if (th && m.tahsil !== th) return false;
         const pid = (m.profileId || m.id || '').toLowerCase();
         if (pidQ && !pid.includes(pidQ)) return false;
-        if (q && !(m.profession || '').toLowerCase().includes(q) && !m.name.toLowerCase().includes(q) && !m.city.toLowerCase().includes(q)) return false;
+        if (q && !(m.profession || '').toLowerCase().includes(q) && !(m.education || '').toLowerCase().includes(q) && !m.name.toLowerCase().includes(q) && !(m.city || '').toLowerCase().includes(q)) return false;
         return true;
       });
 
-      document.getElementById('matchesCountLabel').textContent = `${filtered.length} profile(s)`;
+      document.getElementById('matchesCountLabel').textContent = `${filtered.length} biodata(s) found`;
       const grid = document.getElementById('marriageGrid');
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">No matching profiles found.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">No uploaded biodatas match these filters.</div>`;
         return;
       }
 
@@ -1186,14 +1675,14 @@
         <div data-profile-id="${m.id}" class="match-card-clickable cursor-pointer bg-white rounded-3xl border border-rose-100 hover:border-rose-300 p-3.5 shadow-sm space-y-2.5 transition">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white">${pid}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Available for Marriage</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">${m.gender || 'Match'} • ${m.age} Yrs</span>
           </div>
           <div class="flex items-center gap-2.5">
             <img src="${m.photo}" alt="${m.name}" class="w-12 h-12 rounded-2xl object-cover border border-rose-100" />
             <div class="min-w-0 flex-1">
               <h4 class="font-extrabold text-slate-900 text-sm truncate">${m.name} ${m.idVerified ? '<span class="text-emerald-600">✓</span>' : ''}</h4>
-              <p class="text-xs font-semibold text-rose-600">${m.age} Yrs • ${m.city || 'India'}</p>
-              <p class="text-[11px] text-slate-500 truncate">${m.profession || 'Member'}</p>
+              <p class="text-xs font-semibold text-rose-600 truncate">${[m.tahsil, m.district, m.state].filter(Boolean).join(', ') || 'India'}</p>
+              <p class="text-[11px] text-slate-500 truncate">${[m.education, m.profession].filter(Boolean).join(' • ') || 'Member'}</p>
             </div>
           </div>
           <div class="flex items-center gap-1.5">
@@ -1220,18 +1709,18 @@
       grid.querySelectorAll('.btn-marriage-msg').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); openConnectModal(b.dataset.msgId); }));
     }
 
-    // Full Biodata + Connect + Dispute Control Popup
+    // Full Biodata + Privacy + Connect Reply Popup
     function openConnectModal(memberId) {
       const m = state.members.find(x => x.id === memberId);
       if (!m) return;
+      recordActionStep({ tab: state.activeTab, modal: 'messageModal', memberId });
       const modal = document.getElementById('messageModal');
       const pid = m.profileId || ('KSI-' + m.id.slice(-4).toUpperCase());
       document.getElementById('msgModalTitle').textContent = `${m.name} (${pid})`;
       const body = document.getElementById('msgModalBody');
       const s = state.settings;
       const isAdmin = state.role === 'admin';
-      const phoneStr = m.hidePhone && !isAdmin ? 'Hidden by Privacy' : '+91 ' + m.phone;
-      const canContact = !m.dnd && (s.allowMessaging || isAdmin) && (!s.premiumOnlyMessaging || state.role !== 'free');
+      const priv = getMemberPrivacyInfo(m);
 
       let contactSection = '';
       if (m.dnd && !isAdmin) {
@@ -1240,18 +1729,21 @@
         contactSection = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">Direct messaging is paused by Admin.</div>`;
       } else if (s.premiumOnlyMessaging && state.role === 'free') {
         contactSection = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2 text-xs text-amber-900">
-          <div><strong>Premium Required</strong> to Call or Message (₹${s.premiumRate}/${s.premiumCycle}).</div>
+          <div><strong>Premium Required</strong> to view Mobile Number, Call or Message (₹${s.premiumRate}/${s.premiumCycle}).</div>
           <button id="btnPayFromProfile" class="w-full py-2 rounded-xl bg-rose-600 text-white font-bold">Pay &amp; Upgrade to Premium</button>
         </div>`;
       } else {
         contactSection = `
           <div class="grid grid-cols-3 gap-2">
-            <a href="tel:+91${m.phone.replace(/\D/g, '')}" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-white text-center">Call Now</a>
-            <a href="https://wa.me/91${m.phone.replace(/\D/g, '')}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white text-center">WhatsApp</a>
+            ${priv.canSeePhone ? `<a href="tel:+91${m.phone.replace(/\D/g, '')}" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-white text-center">Call Now</a>` : `<span class="py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-500 text-center">No Call</span>`}
+            ${priv.canSeePhone ? `<a href="https://wa.me/91${m.phone.replace(/\D/g, '')}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white text-center">WhatsApp</a>` : `<span class="py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-500 text-center">Private</span>`}
             <button id="btnProfileToTree" type="button" class="py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Family Tree</button>
           </div>
-          <textarea id="dmInput" rows="2" placeholder="Write a direct message..." class="w-full rounded-xl border border-slate-200 p-2.5 text-sm"></textarea>
-          <button id="btnSendDm" class="w-full py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Send Message</button>`;
+          <textarea id="dmInput" rows="2" placeholder="Write a Connect request / direct message..." class="w-full rounded-xl border border-slate-200 p-2.5 text-sm"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnSendDm" class="py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Send Connect Request</button>
+            <button id="btnSimulateReply" type="button" class="py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">${priv.hasConnectReply ? '✓ Reply Accepted' : 'Simulate Reply (Unlock Address)'}</button>
+          </div>`;
       }
 
       body.innerHTML = `
@@ -1259,8 +1751,8 @@
           <img src="${m.photo}" alt="${m.name}" class="w-16 h-16 rounded-2xl object-cover border border-rose-200" />
           <div class="text-xs space-y-0.5">
             <div class="font-extrabold text-slate-900 text-sm">${m.name} ${m.idVerified ? '<span class="text-emerald-600">✓ ID Verified</span>' : ''}</div>
-            <div class="text-rose-700 font-semibold">${phoneStr}</div>
-            <div class="text-slate-500">${[m.gram, m.tahsil, m.city, m.district, m.state].filter(Boolean).join(', ') || 'Location pending'}</div>
+            <div class="${priv.canSeePhone ? 'text-rose-700' : 'text-slate-500'} font-semibold">${priv.phoneDisplay}</div>
+            <div class="text-slate-500">${priv.broadLoc}</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-2xl border border-slate-200">
@@ -1276,7 +1768,7 @@
           <div><span class="text-slate-400">Occupation:</span><br/><strong>${m.profession || '-'}</strong></div>
           ${m.fatherName ? `<div><span class="text-slate-400">Father:</span><br/><strong>${m.fatherName}${m.fatherOcc ? ' (' + m.fatherOcc + ')' : ''}</strong></div>` : ''}
           ${m.motherName ? `<div><span class="text-slate-400">Mother:</span><br/><strong>${m.motherName}${m.motherOcc ? ' (' + m.motherOcc + ')' : ''}</strong></div>` : ''}
-          ${m.address ? `<div class="col-span-2"><span class="text-slate-400">Address:</span> <strong>${m.address}${m.pincode ? ' - ' + m.pincode : ''}</strong></div>` : ''}
+          <div class="col-span-2"><span class="text-slate-400">Address (Privacy Protected):</span><br/><strong class="${priv.hasConnectReply ? 'text-emerald-800' : 'text-amber-700'}">${priv.addressDisplay}${priv.hasConnectReply && m.pincode ? ' - ' + m.pincode : ''}</strong></div>
           <div><span class="text-slate-400">आधार / ID:</span><br/><strong>${m.aadhaar ? '••••' + m.aadhaar.slice(-4) : 'Not added'}</strong></div>
           ${m.oneLiner ? `<div class="col-span-2 pt-1 border-t border-slate-200 italic text-slate-700">"${m.oneLiner}"</div>` : ''}
         </div>
@@ -1298,8 +1790,18 @@
         const sendBtn = document.getElementById('btnSendDm');
         if (sendBtn) sendBtn.addEventListener('click', () => {
           const txt = document.getElementById('dmInput').value.trim();
-          if (!txt) { showToast('Enter a message first.'); return; }
-          closeModal('messageModal'); showToast(`Message sent to ${m.name}!`);
+          if (!txt) { showToast('Enter a connect message first.'); return; }
+          if (!state.interestedIds.includes(m.id)) state.interestedIds.push(m.id);
+          saveState();
+          showToast(`Connect request sent to ${m.name}! Address will unlock once they reply.`);
+        });
+        const repBtn = document.getElementById('btnSimulateReply');
+        if (repBtn) repBtn.addEventListener('click', () => {
+          if (!state.acceptedConnections.includes(m.id)) state.acceptedConnections.push(m.id);
+          saveState();
+          renderDirectory();
+          openConnectModal(m.id);
+          showToast('Connect Reply received! Full address is now unlocked.');
         });
         document.getElementById('btnFlagDispute').addEventListener('click', () => {
           logAudit(`Dispute flagged on ${m.name} (${pid}). Admin review pending.`);
@@ -1323,6 +1825,7 @@
 
     // ---------- Payment Gateway Modal ----------
     function openPaymentModal() {
+      recordActionStep({ tab: state.activeTab, modal: 'paymentModal' });
       const s = state.settings;
       const upiLink = `upi://pay?pa=${encodeURIComponent(s.upiId || 'korisamaj@upi')}&pn=${encodeURIComponent(s.accHolder || 'Kori Samaj India')}&am=${s.premiumRate}&cu=INR`;
       const qrBlock = s.customQrData
@@ -1351,7 +1854,7 @@
         </div>
         <div class="space-y-2 pt-1">
           <input id="payUtrInput" type="text" placeholder="Enter UTR / Transaction ID after payment" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-          <button id="btnSubmitUtr" type="button" class="w-full py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Submit Payment Proof (Demo Activate)</button>
+          <button id="btnSubmitUtr" type="button" class="w-full py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Submit Payment Proof (Activate Premium)</button>
         </div>`;
 
       setTimeout(() => {
@@ -1362,13 +1865,13 @@
           state.role = 'premium';
           document.getElementById('roleSelector').value = 'premium';
           saveState(); closeModal('paymentModal'); renderAll();
-          showToast('Payment submitted! Premium preview activated.');
+          showToast('Payment submitted! Premium activated — Mobile numbers unlocked.');
         });
       }, 0);
       document.getElementById('paymentModal').classList.remove('hidden');
     }
 
-    // ---------- All India Samaj Adhyaksh (Auto-Aligning Grid) ----------
+    // ---------- All India Samaj Adhyaksh ----------
     function renderAdhyaksh() {
       const grid = document.getElementById('adhyakshGrid');
       const count = state.adhyaksh.length;
@@ -1411,6 +1914,7 @@
     }
 
     function treeNodeCard(m, roleTag, isFocus) {
+      const priv = getMemberPrivacyInfo(m);
       return `
         <div data-focus-id="${m.id}" class="tree-node-card relative cursor-pointer rounded-2xl border ${isFocus ? 'border-rose-500 ring-2 ring-rose-200 bg-rose-50/40' : 'border-slate-200 bg-white'} p-3 w-56 shadow-sm text-left">
           <button type="button" data-rel-id="${m.id}" class="btn-tree-add-relative absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-rose-600 text-white shadow-md flex items-center justify-center border-2 border-white" aria-label="Add relative">
@@ -1421,7 +1925,7 @@
             <div class="min-w-0">
               <div class="text-[10px] font-bold uppercase text-rose-600">${roleTag}</div>
               <div class="text-sm font-bold text-slate-900 truncate">${m.name}</div>
-              <div class="text-[11px] text-slate-500">${m.profileId || ''} • ${m.hidePhone ? 'Private' : m.phone}</div>
+              <div class="text-[11px] text-slate-500">${m.profileId || ''} • ${priv.canSeePhone ? m.phone : 'Private'}</div>
             </div>
           </div>
         </div>`;
@@ -1429,7 +1933,7 @@
 
     function renderTree() {
       const sel = document.getElementById('treeFocusSelect');
-      sel.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name} (${m.profileId || m.phone})</option>`).join('');
+      sel.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name} (${m.profileId || m.id})</option>`).join('');
       if (!state.members.some(m => m.id === state.focusMemberId) && state.members.length) state.focusMemberId = state.members[0].id;
       sel.value = state.focusMemberId;
       const focus = state.members.find(m => m.id === state.focusMemberId);
@@ -1469,7 +1973,11 @@
       </div>`;
 
       canvas.querySelectorAll('.btn-tree-add-relative').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openAddRelativeModal(btn.dataset.relId); }));
-      canvas.querySelectorAll('.tree-node-card').forEach(card => card.addEventListener('click', () => { state.focusMemberId = card.dataset.focusId; renderTree(); }));
+      canvas.querySelectorAll('.tree-node-card').forEach(card => card.addEventListener('click', () => {
+        state.focusMemberId = card.dataset.focusId;
+        recordActionStep({ tab: 'tree', focusMemberId: state.focusMemberId });
+        renderTree();
+      }));
     }
 
     function openAddRelativeModal(baseId) {
@@ -1477,8 +1985,9 @@
       openMemberModal(null);
       if (!base) return;
       document.getElementById('memberModalTitle').textContent = `Add Relative to ${base.name}`;
-      document.getElementById('mState').value = base.state || ''; document.getElementById('mDistrict').value = base.district || '';
-      document.getElementById('mCity').value = base.city || ''; document.getElementById('mTahsil').value = base.tahsil || ''; document.getElementById('mGram').value = base.gram || '';
+      syncFormLocationDropdowns('mState', 'mDistrict', 'mTahsil', base.state || '', base.district || '', base.tahsil || '');
+      document.getElementById('mCity').value = base.city || '';
+      document.getElementById('mGram').value = base.gram || '';
       document.getElementById('mRelationType').value = 'Son';
       document.getElementById('mRelatedRef').value = base.profileId || base.phone;
     }
@@ -1490,6 +1999,7 @@
       document.getElementById('settingPremiumOnly').checked = s.premiumOnlyMessaging;
       document.getElementById('settingPremiumRate').value = s.premiumRate;
       document.getElementById('settingPremiumCycle').value = s.premiumCycle;
+      if (document.getElementById('settingAdminName')) document.getElementById('settingAdminName').value = s.adminName || 'श्री रामेश्वर कोरी';
       document.getElementById('settingAdminWhatsapp').value = s.adminWhatsappPhone || '';
       document.getElementById('settingAllowWaSync').checked = !!s.allowWaGroupSync;
       document.getElementById('settingRequireOtp').checked = !!s.requireOtpForJoin;
@@ -1506,8 +2016,8 @@
           <span class="text-[10px] text-slate-400 shrink-0">${a.time}</span>
         </div>`).join('');
 
-      ['settingAllowMessaging', 'settingPremiumOnly', 'settingPremiumRate', 'settingPremiumCycle', 'settingAdminWhatsapp', 'settingAllowWaSync', 'settingRequireOtp', 'settingUpiId', 'settingBankName', 'settingAccHolder', 'settingAccNo', 'settingIfsc', 'settingGatewayUrl', 'settingQrUpload', 'btnSaveAdminSettings', 'btnResetDemoData']
-        .forEach(id => { document.getElementById(id).disabled = !isAdmin; });
+      ['settingAllowMessaging', 'settingPremiumOnly', 'settingPremiumRate', 'settingPremiumCycle', 'settingAdminName', 'settingAdminWhatsapp', 'settingAllowWaSync', 'settingRequireOtp', 'settingUpiId', 'settingBankName', 'settingAccHolder', 'settingAccNo', 'settingIfsc', 'settingGatewayUrl', 'settingQrUpload', 'btnSaveAdminSettings', 'btnResetDemoData']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !isAdmin; });
     }
 
     function renderJoinOtpState() {
@@ -1519,6 +2029,7 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function openMemberModal(editId) {
+      recordActionStep({ tab: state.activeTab, modal: 'memberModal', editId });
       const form = document.getElementById('memberForm'); form.reset();
       state.tempPhotoData = ''; state.tempIdVerified = false;
       document.getElementById('mAadhaarStatus').classList.add('hidden');
@@ -1527,8 +2038,8 @@
         const m = state.members.find(x => x.id === editId); if (!m) return;
         document.getElementById('memberModalTitle').textContent = 'Edit Member';
         document.getElementById('mId').value = m.id; document.getElementById('mName').value = m.name; document.getElementById('mPhone').value = m.phone;
-        document.getElementById('mState').value = m.state; document.getElementById('mDistrict').value = m.district; document.getElementById('mCity').value = m.city;
-        document.getElementById('mTahsil').value = m.tahsil; document.getElementById('mGram').value = m.gram; document.getElementById('mPlatform').value = m.platform;
+        syncFormLocationDropdowns('mState', 'mDistrict', 'mTahsil', m.state, m.district, m.tahsil);
+        document.getElementById('mCity').value = m.city; document.getElementById('mGram').value = m.gram; document.getElementById('mPlatform').value = m.platform;
         document.getElementById('mAge').value = m.age; document.getElementById('mGender').value = m.gender; document.getElementById('mProfession').value = m.profession || '';
         document.getElementById('mMarriageStatus').value = m.marriageStatus; document.getElementById('mAadhaar').value = m.aadhaar || '';
         document.getElementById('mRelationType').value = m.relationType || ''; document.getElementById('mRelatedRef').value = m.relatedRef || '';
@@ -1537,12 +2048,18 @@
         document.getElementById('mPhotoPreview').src = m.photo; state.tempPhotoData = m.photo;
       } else {
         document.getElementById('memberModalTitle').textContent = 'Add Community Member';
-        document.getElementById('mId').value = ''; document.getElementById('mPhotoPreview').src = makeAvatar('New', '#e11d48');
+        document.getElementById('mId').value = '';
+        syncFormLocationDropdowns('mState', 'mDistrict', 'mTahsil', '', '', '');
+        document.getElementById('mPhotoPreview').src = makeAvatar('New', '#e11d48');
       }
       document.getElementById('memberModal').classList.remove('hidden');
     }
 
     function exportCSV() {
+      if (state.role !== 'admin') {
+        showToast('⛔ Export is blocked for users. Admin access required.');
+        return;
+      }
       const headers = ['ProfileID', 'Name', 'Mobile', 'State', 'District', 'City', 'Tahsil', 'Gram', 'Age', 'Gender', 'MarriageStatus', 'AvailableForMarriage'];
       const rows = getFilteredMembers().map(m => [
         m.profileId || '', m.name, m.phone, m.state, m.district, m.city, m.tahsil, m.gram, m.age, m.gender, m.marriageStatus, isAvailableForMarriage(m) ? 'Yes' : 'No'
@@ -1555,6 +2072,74 @@
 
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('Copied!')).catch(() => {});
+    }
+
+    /* =========================================================
+       INSTANT PARENTS DETAILS AUTO-SEARCH (EVERY SINGLE CHAR / DIGIT / SYMBOL)
+       ========================================================= */
+    function bindInstantParentSearch(inputId, suggestBoxId) {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(suggestBoxId);
+      if (!input || !box) return;
+
+      const triggerSearch = () => {
+        const raw = input.value; // Trigger immediately on 1st character, digit, or special symbol
+        if (!raw || raw.length < 1) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        const q = raw.toLowerCase();
+        const matches = state.members.filter(m => {
+          const name = String(m.name || '').toLowerCase();
+          const phone = String(m.phone || '').toLowerCase();
+          const pid = String(m.profileId || m.id || '').toLowerCase();
+          return name.includes(q) || phone.includes(q) || pid.includes(q);
+        }).slice(0, 8);
+
+        if (!matches.length) {
+          box.innerHTML = `<div class="px-3 py-2 text-[11px] text-slate-500">No existing member matched "<strong>${raw.replace(/</g, '&lt;')}</strong>" — will save as new name.</div>`;
+          box.classList.remove('hidden');
+          return;
+        }
+
+        box.innerHTML = matches.map(m => {
+          const pid = m.profileId || m.id;
+          const p10 = String(m.phone || '').replace(/\D/g, '').slice(-10);
+          const phoneHint = (state.role === 'premium' || state.role === 'admin') ? `+91 ${p10}` : `+91 ••••••${p10.slice(-4)}`;
+          return `
+            <button type="button" data-pick-member="${m.id}" class="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate">${m.name} <span class="text-[10px] font-bold text-rose-700">(${pid})</span></div>
+                <div class="text-[10px] text-slate-500 truncate">${phoneHint} • ${[m.tahsil, m.district, m.state].filter(Boolean).join(', ')}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">Select</span>
+            </button>`;
+        }).join('');
+        box.classList.remove('hidden');
+
+        box.querySelectorAll('[data-pick-member]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const picked = state.members.find(x => x.id === btn.dataset.pickMember);
+            if (picked) {
+              input.value = picked.name;
+              input.dataset.linkedMemberRef = picked.profileId || picked.id;
+              if (!document.getElementById('jState').value && picked.state) {
+                syncFormLocationDropdowns('jState', 'jDistrict', 'jTahsil', picked.state, picked.district || '', picked.tahsil || '');
+                if (!document.getElementById('jCity').value && picked.city) document.getElementById('jCity').value = picked.city;
+                if (!document.getElementById('jGram').value && picked.gram) document.getElementById('jGram').value = picked.gram;
+              }
+            }
+            box.classList.add('hidden');
+          });
+        });
+      };
+
+      input.addEventListener('input', triggerSearch);
+      input.addEventListener('keyup', triggerSearch);
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !box.contains(e.target)) box.classList.add('hidden');
+      });
     }
 
     function renderAll() {
@@ -1574,6 +2159,56 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       document.getElementById('roleSelector').value = state.role;
+
+      // Brand Title "Kori Samaj India" Click -> Home Page Load
+      const brandTrigger = document.getElementById('brandHomeTrigger');
+      if (brandTrigger) {
+        const goHome = () => {
+          closeTopModal();
+          switchTab('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        brandTrigger.addEventListener('click', goHome);
+        brandTrigger.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
+      }
+
+      // Initialize Biodata & Member Modal MP/CG/UP cascading dropdowns
+      syncFormLocationDropdowns('jState', 'jDistrict', 'jTahsil', '', '', '');
+      document.getElementById('jState').addEventListener('change', () => {
+        syncFormLocationDropdowns('jState', 'jDistrict', 'jTahsil', document.getElementById('jState').value, '', '');
+      });
+      document.getElementById('jDistrict').addEventListener('change', () => {
+        syncFormLocationDropdowns('jState', 'jDistrict', 'jTahsil', document.getElementById('jState').value, document.getElementById('jDistrict').value, '');
+      });
+
+      document.getElementById('mState').addEventListener('change', () => {
+        syncFormLocationDropdowns('mState', 'mDistrict', 'mTahsil', document.getElementById('mState').value, '', '');
+      });
+      document.getElementById('mDistrict').addEventListener('change', () => {
+        syncFormLocationDropdowns('mState', 'mDistrict', 'mTahsil', document.getElementById('mState').value, document.getElementById('mDistrict').value, '');
+      });
+
+      // Bind Parents Instant Auto-Search
+      bindInstantParentSearch('jFather', 'jFatherSuggest');
+      bindInstantParentSearch('jMother', 'jMotherSuggest');
+
+      // Directory Screenshot & Right-Click / PrintScreen Deterrent
+      document.addEventListener('contextmenu', (e) => {
+        if (state.activeTab === 'directory') {
+          e.preventDefault();
+          showToast('Directory security: Right-click & copying blocked.');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (state.activeTab === 'directory') {
+          if (e.key === 'PrintScreen' || ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u', 'c'].includes(e.key.toLowerCase()))) {
+            e.preventDefault();
+            if (navigator.clipboard) navigator.clipboard.writeText('').catch(() => {});
+            showToast('⚠️ Directory Screenshot & Export blocked.');
+          }
+        }
+      });
+
       document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.querySelectorAll('[data-tab-jump]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tabJump)));
       document.getElementById('roleSelector').addEventListener('change', (e) => { state.role = e.target.value; saveState(); renderAll(); });
@@ -1630,7 +2265,7 @@
         renderDirectory();
       });
 
-      // Unified CSV & VCF Staging Review Queue + Blank Extra Fields + +2 Hr Welcome Queue
+      // Unified CSV & VCF Staging Review Queue
       function parseCsvRow(line, sep) {
         const out = []; let cur = '', inQ = false;
         for (let i = 0; i < line.length; i++) {
@@ -1672,6 +2307,7 @@
           city: ex.city || '',
           tahsil: ex.tahsil || '',
           gram: ex.gram || '',
+          address: '',
           aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false,
           oneLiner: '', relationType: '', relatedRef: '',
           platform: source || 'Import',
@@ -1750,6 +2386,7 @@
       }
 
       function openReviewModalWith(items) {
+        recordActionStep({ tab: state.activeTab, modal: 'importReviewModal' });
         state.stagedContacts = items;
         state.editingStagedIdx = -1;
         renderImportReviewList();
@@ -1824,7 +2461,11 @@
         r.readAsText(f);
       });
 
-      document.getElementById('btnOpenQuickContact').addEventListener('click', () => { document.getElementById('quickContactForm').reset(); document.getElementById('quickContactModal').classList.remove('hidden'); });
+      document.getElementById('btnOpenQuickContact').addEventListener('click', () => {
+        recordActionStep({ tab: state.activeTab, modal: 'quickContactModal' });
+        document.getElementById('quickContactForm').reset();
+        document.getElementById('quickContactModal').classList.remove('hidden');
+      });
       document.getElementById('quickContactForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('qcName').value.trim(), phone = extractPhone10(document.getElementById('qcPhone').value);
@@ -1888,7 +2529,7 @@
           return `
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-slate-800">${m.name} (+91 ${m.phone})</div>
+              <div class="font-bold text-slate-800">${m.name}</div>
               <div class="text-[10px] text-emerald-700 font-semibold">⏳ ${status}</div>
             </div>
             <a href="https://wa.me/91${m.phone}?text=${msg}" target="_blank" rel="noopener noreferrer" data-wel-id="${m.id}" class="btn-send-wa-welcome px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Send WhatsApp</a>
@@ -1901,6 +2542,7 @@
       }
 
       document.getElementById('btnExportAllVcf').addEventListener('click', () => {
+        if (state.role !== 'admin') { showToast('⛔ Export is blocked for users. Admin access required.'); return; }
         const vcf = state.members.map(m => ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + m.name, 'TEL;TYPE=CELL:+91' + m.phone, 'END:VCARD'].join('\n')).join('\n');
         const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8;' });
         const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'kori_samaj_contacts.vcf';
@@ -1909,7 +2551,12 @@
       });
 
       // Adhyaksh Modal
-      document.getElementById('btnOpenAddAdhyaksh').addEventListener('click', () => { state.tempAdhyakshPhoto = ''; document.getElementById('adhyakshForm').reset(); document.getElementById('adhyakshModal').classList.remove('hidden'); });
+      document.getElementById('btnOpenAddAdhyaksh').addEventListener('click', () => {
+        recordActionStep({ tab: state.activeTab, modal: 'adhyakshModal' });
+        state.tempAdhyakshPhoto = '';
+        document.getElementById('adhyakshForm').reset();
+        document.getElementById('adhyakshModal').classList.remove('hidden');
+      });
       document.getElementById('aPhotoInput').addEventListener('change', (e) => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader(); r.onload = ev => { state.tempAdhyakshPhoto = ev.target.result; }; r.readAsDataURL(f);
@@ -1927,14 +2574,36 @@
 
       // Matches, Directory, Member Form, Connectors, Admin
       document.querySelectorAll('.m-gender-btn').forEach(btn => btn.addEventListener('click', () => { state.marriageGenderFilter = btn.dataset.mgender; renderMarriage(); }));
-      ['marriageMinAge', 'marriageMaxAge', 'marriageState', 'marriageProfileId', 'marriageSearch'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderMarriage); document.getElementById(id).addEventListener('change', renderMarriage);
+      ['marriageMinAge', 'marriageMaxAge', 'marriageState', 'marriageDistrict', 'marriageTahsil', 'marriageProfileId', 'marriageSearch'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', renderMarriage);
+        el.addEventListener('change', renderMarriage);
       });
+      const resetMatchBtn = document.getElementById('btnResetMatchFilters');
+      if (resetMatchBtn) {
+        resetMatchBtn.addEventListener('click', () => {
+          state.marriageGenderFilter = '';
+          state.showShortlistedOnly = false;
+          document.getElementById('marriageMinAge').value = 18;
+          document.getElementById('marriageMaxAge').value = 50;
+          document.getElementById('marriageState').value = '';
+          document.getElementById('marriageDistrict').value = '';
+          document.getElementById('marriageTahsil').value = '';
+          document.getElementById('marriageProfileId').value = '';
+          document.getElementById('marriageSearch').value = '';
+          renderMarriage();
+        });
+      }
       document.getElementById('btnToggleShortlisted').addEventListener('click', () => { state.showShortlistedOnly = !state.showShortlistedOnly; renderMarriage(); });
       document.getElementById('btnOpenAddMember').addEventListener('click', () => openMemberModal(null));
       document.getElementById('btnShareDirectory').addEventListener('click', exportCSV);
       document.getElementById('btnAdminExport').addEventListener('click', exportCSV);
-      document.getElementById('treeFocusSelect').addEventListener('change', (e) => { state.focusMemberId = e.target.value; renderTree(); });
+      document.getElementById('treeFocusSelect').addEventListener('change', (e) => {
+        state.focusMemberId = e.target.value;
+        recordActionStep({ tab: 'tree', focusMemberId: state.focusMemberId });
+        renderTree();
+      });
       document.getElementById('btnTreeAddFocused').addEventListener('click', () => openAddRelativeModal(state.focusMemberId));
 
       document.getElementById('mPhotoInput').addEventListener('change', (e) => {
@@ -1948,10 +2617,8 @@
         state.tempIdVerified = true; document.getElementById('mAadhaarStatus').classList.remove('hidden');
         if (!document.getElementById('mName').value) document.getElementById('mName').value = 'Samarth Kori';
         if (!document.getElementById('mAadhaar').value) document.getElementById('mAadhaar').value = '123456789012';
-        if (!document.getElementById('mState').value) document.getElementById('mState').value = 'Madhya Pradesh';
-        if (!document.getElementById('mDistrict').value) document.getElementById('mDistrict').value = 'Gwalior';
+        syncFormLocationDropdowns('mState', 'mDistrict', 'mTahsil', 'Madhya Pradesh', 'Gwalior', 'Gwalior');
         if (!document.getElementById('mCity').value) document.getElementById('mCity').value = 'Gwalior';
-        if (!document.getElementById('mTahsil').value) document.getElementById('mTahsil').value = 'Gwalior';
         if (!document.getElementById('mGram').value) document.getElementById('mGram').value = 'Morar';
         showToast('Aadhaar QR scanned!');
       });
@@ -1964,6 +2631,7 @@
           dnd: document.getElementById('mDnd').checked, hidePhone: document.getElementById('mHidePhone').checked,
           hiddenByAdmin: existing ? !!existing.hiddenByAdmin : false, disputeFrozen: existing ? !!existing.disputeFrozen : false,
           oneLiner: (existing && existing.oneLiner) || '', name, phone: document.getElementById('mPhone').value.trim(),
+          address: (existing && existing.address) || '',
           state: document.getElementById('mState').value.trim(), district: document.getElementById('mDistrict').value.trim(),
           city: document.getElementById('mCity').value.trim(), tahsil: document.getElementById('mTahsil').value.trim(), gram: document.getElementById('mGram').value.trim(),
           platform: document.getElementById('mPlatform').value, age: parseInt(document.getElementById('mAge').value, 10) || 25,
@@ -1977,7 +2645,7 @@
         saveState(); closeModal('memberModal'); renderAll();
       });
 
-      // Full Biodata Parser (Extracts DOB, Height, Complexion, Caste, Religion, Diet, Language, Edu, Occ, Parents + Occ, Address + Pincode)
+      // Full Biodata Parser
       let currentDemoOtp = '';
       async function parseBiodataText(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -2004,7 +2672,6 @@
         const th = pick([/^(?:tahsil|tehsil)\s*[:\-]+\s*(.+)$/i]);
         const gr = pick([/^(?:gram|village)\s*[:\-]+\s*(.+)$/i]);
 
-        // Contextual Occupation extraction (Self, Father's, Mother's)
         let selfOcc = '', fatherOcc = '', motherOcc = '', lastSection = 'self';
         lines.forEach(l => {
           if (/^father/i.test(l)) lastSection = 'father';
@@ -2043,10 +2710,8 @@
         if (motherOcc) document.getElementById('jMotherOcc').value = motherOcc;
         if (address) document.getElementById('jAddress').value = address;
         if (marital) document.getElementById('jMarriage').value = /unmarried|single|never|divorced|widow/i.test(marital) ? 'Looking for Match' : 'Married';
-        if (st) document.getElementById('jState').value = st;
-        if (dt) document.getElementById('jDistrict').value = dt;
+        syncFormLocationDropdowns('jState', 'jDistrict', 'jTahsil', st, dt, th);
         if (ct) document.getElementById('jCity').value = ct;
-        if (th) document.getElementById('jTahsil').value = th;
         if (gr) document.getElementById('jGram').value = gr;
 
         if (pinMatch) {
@@ -2057,8 +2722,7 @@
             const data = await res.json();
             if (Array.isArray(data) && data[0] && data[0].Status === 'Success' && data[0].PostOffice.length) {
               const po = data[0].PostOffice[0];
-              if (!document.getElementById('jState').value) document.getElementById('jState').value = po.State;
-              if (!document.getElementById('jDistrict').value) document.getElementById('jDistrict').value = po.District;
+              syncFormLocationDropdowns('jState', 'jDistrict', 'jTahsil', po.State, po.District, document.getElementById('jTahsil').value);
               if (!document.getElementById('jCity').value) document.getElementById('jCity').value = po.District;
             }
           } catch (e) {}
@@ -2086,8 +2750,11 @@
         e.preventDefault();
         if (state.settings.requireOtpForJoin && (!currentDemoOtp || document.getElementById('jOtpInput').value.trim() !== currentDemoOtp)) { showToast('OTP required.'); return; }
         const name = document.getElementById('jName').value.trim(), father = document.getElementById('jFather').value.trim(), gender = document.getElementById('jGender').value;
-        let relRef = '', relType = '';
-        if (father) { const fObj = state.members.find(m => m.name.toLowerCase() === father.toLowerCase()); if (fObj) { relRef = fObj.profileId || fObj.phone; relType = gender === 'Female' ? 'Daughter' : 'Son'; } }
+        let relRef = document.getElementById('jFather').dataset.linkedMemberRef || '', relType = relRef ? (gender === 'Female' ? 'Daughter' : 'Son') : '';
+        if (!relRef && father) {
+          const fObj = state.members.find(m => m.name.toLowerCase() === father.toLowerCase() || m.phone === father || (m.profileId && m.profileId.toLowerCase() === father.toLowerCase()));
+          if (fObj) { relRef = fObj.profileId || fObj.phone; relType = gender === 'Female' ? 'Daughter' : 'Son'; }
+        }
         state.members.unshift({
           id: 'm_bio_' + Date.now(), profileId: 'KSI-' + String(1001 + state.members.length), name,
           phone: document.getElementById('jPhone').value.trim(), aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false,
@@ -2112,7 +2779,9 @@
           profession: document.getElementById('jProfession').value.trim(), marriageStatus: document.getElementById('jMarriage').value,
           isPremium: false, photo: makeAvatar(name, '#7c3aed')
         });
-        document.getElementById('joinForm').reset(); saveState(); renderAll(); showToast(`${name} added!`);
+        document.getElementById('joinForm').reset();
+        syncFormLocationDropdowns('jState', 'jDistrict', 'jTahsil', '', '', '');
+        saveState(); renderAll(); showToast(`${name} added!`);
       });
 
       document.getElementById('btnSyncWaGroup').addEventListener('click', () => {
@@ -2120,13 +2789,13 @@
         if (!phone || !perm) { showToast('Enter Admin WhatsApp number & grant permission.'); return; }
         state.settings.adminWhatsappPhone = phone; state.settings.allowWaGroupSync = true;
         if (!state.members.some(m => m.phone === '9826777801')) {
-          state.members.unshift({ id: 'm_wa_' + Date.now(), profileId: 'KSI-' + String(1001 + state.members.length), name: 'Deepak Kori', phone: '9826777801', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', age: 31, gender: 'Male', profession: 'Trader', marriageStatus: 'Married', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, oneLiner: '', relationType: '', relatedRef: '', platform: 'WhatsApp', isPremium: false, photo: makeAvatar('Deepak Kori', '#059669') });
+          state.members.unshift({ id: 'm_wa_' + Date.now(), profileId: 'KSI-' + String(1001 + state.members.length), name: 'Deepak Kori', phone: '9826777801', address: 'Main Market, Arang', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', age: 31, gender: 'Male', profession: 'Trader', marriageStatus: 'Married', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, oneLiner: '', relationType: '', relatedRef: '', platform: 'WhatsApp', isPremium: false, photo: makeAvatar('Deepak Kori', '#059669') });
         }
         saveState(); renderAll(); showToast('WhatsApp group contacts synced!');
       });
       document.querySelectorAll('.btn-import-platform').forEach(btn => btn.addEventListener('click', () => {
         const plat = btn.dataset.importPlatform;
-        state.members.unshift({ id: 'm_' + Date.now(), profileId: 'KSI-' + String(1001 + state.members.length), name: `${plat} Member`, phone: '98269' + String(Math.floor(10000 + Math.random() * 89999)), aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, oneLiner: '', relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: plat, age: 26, gender: 'Male', profession: 'Member', marriageStatus: 'Looking for Match', isPremium: false, photo: makeAvatar(plat, '#0284c7') });
+        state.members.unshift({ id: 'm_' + Date.now(), profileId: 'KSI-' + String(1001 + state.members.length), name: `${plat} Member`, phone: '98269' + String(Math.floor(10000 + Math.random() * 89999)), address: '', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, oneLiner: '', relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: plat, age: 26, gender: 'Male', profession: 'Member', marriageStatus: 'Looking for Match', isPremium: false, photo: makeAvatar(plat, '#0284c7') });
         saveState(); renderAll(); showToast(`Imported from ${plat}!`);
       }));
       document.querySelectorAll('.btn-share-platform').forEach(btn => btn.addEventListener('click', () => {
@@ -2137,12 +2806,13 @@
         const plat = document.getElementById('bulkImportPlatform').value;
         raw.split('\n').filter(Boolean).forEach((line, i) => {
           const p = line.split(',').map(x => x.trim());
-          if (p.length >= 2) state.members.unshift({ id: 'm_b_' + Date.now() + i, profileId: 'KSI-' + String(1001 + state.members.length), name: p[0], phone: p[1], state: p[2] || '', district: p[3] || '', city: p[4] || '', tahsil: p[5] || '', gram: p[6] || '', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, oneLiner: '', relationType: '', relatedRef: '', platform: plat, age: 25, gender: 'Male', profession: 'Member', marriageStatus: 'Married', isPremium: false, photo: makeAvatar(p[0], '#e11d48') });
+          if (p.length >= 2) state.members.unshift({ id: 'm_b_' + Date.now() + i, profileId: 'KSI-' + String(1001 + state.members.length), name: p[0], phone: p[1], address: '', state: p[2] || '', district: p[3] || '', city: p[4] || '', tahsil: p[5] || '', gram: p[6] || '', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, oneLiner: '', relationType: '', relatedRef: '', platform: plat, age: 25, gender: 'Male', profession: 'Member', marriageStatus: 'Married', isPremium: false, photo: makeAvatar(p[0], '#e11d48') });
         });
         document.getElementById('bulkImportText').value = ''; saveState(); renderAll(); showToast('Bulk contacts added!');
       });
 
       document.getElementById('btnAddOneLiner').addEventListener('click', () => {
+        recordActionStep({ tab: state.activeTab, modal: 'oneLinerModal' });
         document.getElementById('olMemberSelect').innerHTML = state.members.map(m => `<option value="${m.id}">${m.name} (${m.profileId})</option>`).join('');
         document.getElementById('oneLinerModal').classList.remove('hidden');
       });
@@ -2152,7 +2822,10 @@
         saveState(); closeModal('oneLinerModal'); renderMarriage(); showToast('One Liner posted!');
       });
 
-      document.getElementById('btnOpenAddNews').addEventListener('click', () => document.getElementById('newsModal').classList.remove('hidden'));
+      document.getElementById('btnOpenAddNews').addEventListener('click', () => {
+        recordActionStep({ tab: state.activeTab, modal: 'newsModal' });
+        document.getElementById('newsModal').classList.remove('hidden');
+      });
       document.getElementById('newsForm').addEventListener('submit', (e) => {
         e.preventDefault();
         state.news.unshift({ id: 'n' + Date.now(), title: document.getElementById('nTitle').value.trim(), category: document.getElementById('nCategory').value, date: new Date().toISOString().slice(0, 10), body: document.getElementById('nBody').value.trim() });
@@ -2169,6 +2842,7 @@
         s.premiumOnlyMessaging = document.getElementById('settingPremiumOnly').checked;
         s.premiumRate = Math.max(0, parseInt(document.getElementById('settingPremiumRate').value, 10) || 0);
         s.premiumCycle = document.getElementById('settingPremiumCycle').value;
+        if (document.getElementById('settingAdminName')) s.adminName = document.getElementById('settingAdminName').value.trim() || 'श्री रामेश्वर कोरी';
         s.adminWhatsappPhone = document.getElementById('settingAdminWhatsapp').value.trim();
         s.allowWaGroupSync = document.getElementById('settingAllowWaSync').checked;
         s.requireOtpForJoin = document.getElementById('settingRequireOtp').checked;
@@ -2178,7 +2852,7 @@
         s.accNo = document.getElementById('settingAccNo').value.trim();
         s.ifsc = document.getElementById('settingIfsc').value.trim();
         s.gatewayUrl = document.getElementById('settingGatewayUrl').value.trim();
-        logAudit('Admin updated settings & payment details.');
+        logAudit('Admin updated settings & contact details.');
         saveState(); renderAll(); showToast('Admin settings saved!');
       });
       document.getElementById('btnResetDemoData').addEventListener('click', () => {
@@ -2188,18 +2862,21 @@
       });
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
 
+      // Browser & App Hardware Back Button Step-by-Step Handler
       try { history.replaceState({ tab: 'home' }, '', '#home'); } catch (e) {}
-      window.addEventListener('popstate', (ev) => {
-        const openModals = ['messageModal', 'memberModal', 'importReviewModal', 'quickContactModal', 'paymentModal', 'adhyakshModal', 'newsModal', 'oneLinerModal']
-          .filter(id => !document.getElementById(id).classList.contains('hidden'));
-        if (openModals.length) {
-          openModals.forEach(closeModal);
-          try { history.pushState({ tab: state.activeTab }, '', '#' + state.activeTab); } catch (e) {}
-          return;
-        }
-        const targetTab = (ev.state && ev.state.tab) ? ev.state.tab : 'home';
-        switchTab(targetTab, true);
+      actionHistoryStack.push({ tab: 'home' });
+      window.addEventListener('popstate', () => {
+        stepBackAction();
       });
+
+      if (window.Capacitor?.Plugins?.App) {
+        window.Capacitor.Plugins.App.addListener('backButton', ({ canGoBack }) => {
+          const handled = stepBackAction();
+          if (!handled && !canGoBack) {
+            window.Capacitor.Plugins.App.exitApp();
+          }
+        });
+      }
 
       switchTab('home', true);
       renderAll();
