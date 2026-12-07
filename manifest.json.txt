@@ -1,1 +1,0 @@
-{"name":"Kori Samaj India","short_name":"Kori Samaj","start_url":"./index.html","display":"standalone","background_color":"#7c2d12","theme_color":"#7c2d12","icons":[]}
