@@ -33,14 +33,10 @@
       }
     }
   
-    :root{--brand:#881337}
-    *{-webkit-tap-highlight-color:transparent}
-    button,select,input,textarea{transition:all .18s ease}
-    button:active{transform:scale(.97)}
-    input:focus,select:focus,textarea:focus{outline:none;border-color:#f43f5e !important;box-shadow:0 0 0 3px rgba(244,63,94,.14)}
-    .tab-panel{animation:fadeUp .25s ease}
-    @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-    #toast{box-shadow:0 10px 30px rgba(0,0,0,.22);font-weight:600}
+    /* FALLBACK if Tailwind CDN fails - page still usable */
+    .fallback-css body{font-family:Inter,system-ui,sans-serif}
+    button{cursor:pointer} select,input,textarea{max-width:100%}
+    .hidden{display:none !important}
 </style>
 </head>
 <body class="bg-rose-50/40 text-slate-800 min-h-screen flex flex-col">
@@ -1098,237 +1094,6 @@
         "Unnao": ["Unnao", "Hasanganj", "Safipur", "Purwa", "Bighapur", "Bangarmau"],
         "Varanasi": ["Sadar", "Pindra", "Raja Talab"]
       }
-      "Rajasthan": {
-        "Jaipur": ["Jaipur", "Sanganer", "Amber", "Chomu", "Phulera"],
-        "Jodhpur": ["Jodhpur", "Bilara", "Bhopalgarh", "Osian"],
-        "Udaipur": ["Udaipur", "Mavli", "Vallabhnagar", "Jhadol"],
-        "Kota": ["Kota", "Sangod", "Ramganj Mandi"],
-        "Ajmer": ["Ajmer", "Kekri", "Beawar", "Nasirabad"],
-        "Bikaner": ["Bikaner", "Nokha", "Kolayat"],
-        "Alwar": ["Alwar", "Behror", "Rajgarh", "Tijara"],
-        "Bharatpur": ["Bharatpur", "Deeg", "Nadbai"],
-        "Sikar": ["Sikar", "Fatehpur", "Laxmangarh"],
-        "Jhunjhunu": ["Jhunjhunu", "Chirawa", "Nawalgarh"]
-      },
-      "Maharashtra": {
-        "Mumbai": ["Mumbai", "Andheri", "Bandra", "Borivali"],
-        "Pune": ["Pune", "Haveli", "Baramati", "Junnar", "Maval"],
-        "Nagpur": ["Nagpur", "Hingna", "Katol", "Umred"],
-        "Nashik": ["Nashik", "Malegaon", "Sinnar", "Igatpuri"],
-        "Aurangabad": ["Aurangabad", "Vaijapur", "Gangapur"],
-        "Kolhapur": ["Kolhapur", "Karvir", "Panhala"],
-        "Solapur": ["Solapur", "Barshi", "Pandharpur"],
-        "Thane": ["Thane", "Kalyan", "Ulhasnagar", "Bhiwandi"],
-        "Amravati": ["Amravati", "Achalpur", "Morshi"],
-        "Satara": ["Satara", "Karad", "Wai"]
-      },
-      "Gujarat": {
-        "Ahmedabad": ["Ahmedabad", "Daskroi", "Sanand", "Viramgam"],
-        "Surat": ["Surat", "Kamrej", "Bardoli", "Mandvi"],
-        "Vadodara": ["Vadodara", "Savli", "Padra"],
-        "Rajkot": ["Rajkot", "Gondal", "Jetpur"],
-        "Bhavnagar": ["Bhavnagar", "Sihor", "Mahuva"],
-        "Jamnagar": ["Jamnagar", "Dhrol", "Kalavad"],
-        "Junagadh": ["Junagadh", "Keshod", "Manavadar"],
-        "Anand": ["Anand", "Khambhat", "Petlad"],
-        "Gandhinagar": ["Gandhinagar", "Kalol", "Mansa"],
-        "Kutch": ["Bhuj", "Anjar", "Mandvi", "Gandhidham"]
-      },
-      "Delhi": {
-        "New Delhi": ["New Delhi", "Connaught Place", "Chanakyapuri"],
-        "Central Delhi": ["Karol Bagh", "Paharganj", "Daryaganj"],
-        "South Delhi": ["Hauz Khas", "Mehrauli", "Saket"],
-        "North Delhi": ["Civil Lines", "Narela", "Model Town"],
-        "East Delhi": ["Preet Vihar", "Mayur Vihar", "Laxmi Nagar"],
-        "West Delhi": ["Rajouri Garden", "Janakpuri", "Tilak Nagar"],
-        "North East Delhi": ["Seelampur", "Yamuna Vihar"],
-        "South West Delhi": ["Dwarka", "Najafgarh", "Palam"]
-      },
-      "Haryana": {
-        "Gurugram": ["Gurugram", "Sohna", "Pataudi"],
-        "Faridabad": ["Faridabad", "Ballabgarh"],
-        "Panipat": ["Panipat", "Samalkha"],
-        "Hisar": ["Hisar", "Hansi", "Barwala"],
-        "Rohtak": ["Rohtak", "Meham", "Kalanaur"],
-        "Ambala": ["Ambala", "Naraingarh"],
-        "Karnal": ["Karnal", "Assandh", "Indri"],
-        "Sonipat": ["Sonipat", "Gohana"],
-        "Rewari": ["Rewari", "Bawal"],
-        "Yamunanagar": ["Yamunanagar", "Jagadhri"]
-      },
-      "Punjab": {
-        "Ludhiana": ["Ludhiana", "Khanna", "Jagraon"],
-        "Amritsar": ["Amritsar", "Ajnala", "Baba Bakala"],
-        "Jalandhar": ["Jalandhar", "Phagwara", "Nakodar"],
-        "Patiala": ["Patiala", "Rajpura", "Samana"],
-        "Bathinda": ["Bathinda", "Rampura Phul"],
-        "Mohali": ["Mohali", "Kharar", "Dera Bassi"],
-        "Ferozepur": ["Ferozepur", "Zira"],
-        "Gurdaspur": ["Gurdaspur", "Batala"],
-        "Hoshiarpur": ["Hoshiarpur", "Dasuya"],
-        "Moga": ["Moga", "Bagha Purana"]
-      },
-      "Bihar": {
-        "Patna": ["Patna", "Danapur", "Maner", "Barh"],
-        "Gaya": ["Gaya", "Bodh Gaya", "Sherghati"],
-        "Muzaffarpur": ["Muzaffarpur", "Hajipur Road", "Sakra"],
-        "Bhagalpur": ["Bhagalpur", "Naugachia"],
-        "Darbhanga": ["Darbhanga", "Benipur"],
-        "Nalanda": ["Bihar Sharif", "Rajgir", "Hilsa"],
-        "Saran": ["Chhapra", "Sonepur"],
-        "Siwan": ["Siwan", "Maharajganj"],
-        "Begusarai": ["Begusarai", "Teghra"],
-        "Purnia": ["Purnia", "Banmankhi"]
-      },
-      "West Bengal": {
-        "Kolkata": ["Kolkata", "Alipore"],
-        "Howrah": ["Howrah", "Bally", "Uluberia"],
-        "North 24 Parganas": ["Barrackpore", "Barasat", "Bongaon"],
-        "South 24 Parganas": ["Baruipur", "Diamond Harbour"],
-        "Hooghly": ["Chinsurah", "Serampore", "Arambagh"],
-        "Nadia": ["Krishnanagar", "Ranaghat", "Kalyani"],
-        "Bardhaman": ["Bardhaman", "Durgapur", "Asansol"],
-        "Murshidabad": ["Berhampore", "Jangipur"],
-        "Malda": ["English Bazar", "Chanchal"],
-        "Darjeeling": ["Darjeeling", "Siliguri", "Kurseong"]
-      },
-      "Jharkhand": {
-        "Ranchi": ["Ranchi", "Bundu", "Tamar"],
-        "Dhanbad": ["Dhanbad", "Jharia", "Baghmara"],
-        "Jamshedpur": ["Jamshedpur", "Ghatshila"],
-        "Bokaro": ["Bokaro", "Chas"],
-        "Hazaribagh": ["Hazaribagh", "Barhi"],
-        "Deoghar": ["Deoghar", "Madhupur"],
-        "Dumka": ["Dumka", "Jarmundi"],
-        "Giridih": ["Giridih", "Bagodar"],
-        "Palamu": ["Daltonganj", "Chainpur"],
-        "Chaibasa": ["Chaibasa", "Chakradharpur"]
-      },
-      "Odisha": {
-        "Bhubaneswar": ["Bhubaneswar", "Jatni"],
-        "Cuttack": ["Cuttack", "Banki", "Athagad"],
-        "Puri": ["Puri", "Brahmagiri"],
-        "Sambalpur": ["Sambalpur", "Rengali"],
-        "Rourkela": ["Rourkela", "Bonai"],
-        "Berhampur": ["Berhampur", "Chhatrapur"],
-        "Balasore": ["Balasore", "Nilgiri"],
-        "Bhadrak": ["Bhadrak", "Basudevpur"],
-        "Mayurbhanj": ["Baripada", "Rairangpur"],
-        "Koraput": ["Koraput", "Jeypore"]
-      },
-      "Andhra Pradesh": {
-        "Visakhapatnam": ["Visakhapatnam", "Anakapalli"],
-        "Vijayawada": ["Vijayawada", "Nuzvid"],
-        "Guntur": ["Guntur", "Tenali"],
-        "Nellore": ["Nellore", "Kavali"],
-        "Kurnool": ["Kurnool", "Adoni"],
-        "Tirupati": ["Tirupati", "Chittoor"],
-        "Rajahmundry": ["Rajahmundry", "Kakinada"],
-        "Anantapur": ["Anantapur", "Hindupur"],
-        "Eluru": ["Eluru", "Bhimavaram"],
-        "Ongole": ["Ongole", "Markapur"]
-      },
-      "Telangana": {
-        "Hyderabad": ["Hyderabad", "Secunderabad"],
-        "Warangal": ["Warangal", "Hanamkonda"],
-        "Nizamabad": ["Nizamabad", "Bodhan"],
-        "Karimnagar": ["Karimnagar", "Huzurabad"],
-        "Khammam": ["Khammam", "Kothagudem"],
-        "Nalgonda": ["Nalgonda", "Miryalaguda"],
-        "Mahbubnagar": ["Mahbubnagar", "Wanaparthy"],
-        "Adilabad": ["Adilabad", "Mancherial"],
-        "Medak": ["Medak", "Siddipet"],
-        "Suryapet": ["Suryapet", "Kodad"]
-      },
-      "Karnataka": {
-        "Bengaluru": ["Bengaluru", "Yelahanka", "Anekal"],
-        "Mysuru": ["Mysuru", "Nanjangud"],
-        "Hubballi": ["Hubballi", "Dharwad"],
-        "Mangaluru": ["Mangaluru", "Bantwal"],
-        "Belagavi": ["Belagavi", "Gokak"],
-        "Kalaburagi": ["Kalaburagi", "Aland"],
-        "Ballari": ["Ballari", "Hospet"],
-        "Shivamogga": ["Shivamogga", "Bhadravati"],
-        "Tumakuru": ["Tumakuru", "Madhugiri"],
-        "Udupi": ["Udupi", "Kundapura"]
-      },
-      "Tamil Nadu": {
-        "Chennai": ["Chennai", "Alandur"],
-        "Coimbatore": ["Coimbatore", "Pollachi"],
-        "Madurai": ["Madurai", "Thirumangalam"],
-        "Salem": ["Salem", "Attur"],
-        "Tiruchirappalli": ["Tiruchirappalli", "Srirangam"],
-        "Tirunelveli": ["Tirunelveli", "Palayamkottai"],
-        "Vellore": ["Vellore", "Katpadi"],
-        "Erode": ["Erode", "Gobichettipalayam"],
-        "Thanjavur": ["Thanjavur", "Kumbakonam"],
-        "Tuticorin": ["Tuticorin", "Kovilpatti"]
-      },
-      "Kerala": {
-        "Thiruvananthapuram": ["Thiruvananthapuram", "Neyyattinkara"],
-        "Ernakulam": ["Ernakulam", "Kochi", "Aluva"],
-        "Kozhikode": ["Kozhikode", "Vadakara"],
-        "Thrissur": ["Thrissur", "Guruvayur"],
-        "Kollam": ["Kollam", "Karunagappally"],
-        "Kottayam": ["Kottayam", "Changanassery"],
-        "Palakkad": ["Palakkad", "Ottapalam"],
-        "Alappuzha": ["Alappuzha", "Cherthala"],
-        "Kannur": ["Kannur", "Thalassery"],
-        "Malappuram": ["Malappuram", "Manjeri"]
-      },
-      "Assam": {
-        "Guwahati": ["Guwahati", "Kamrup"],
-        "Dibrugarh": ["Dibrugarh", "Naharkatia"],
-        "Jorhat": ["Jorhat", "Titabar"],
-        "Silchar": ["Silchar", "Lakhipur"],
-        "Tezpur": ["Tezpur", "Biswanath"],
-        "Nagaon": ["Nagaon", "Hojai"],
-        "Tinsukia": ["Tinsukia", "Doomdooma"],
-        "Dhubri": ["Dhubri", "Bilasipara"],
-        "Barpeta": ["Barpeta", "Sarthebari"],
-        "Sivasagar": ["Sivasagar", "Nazira"]
-      },
-      "Himachal Pradesh": {
-        "Shimla": ["Shimla", "Rampur"],
-        "Kangra": ["Dharamshala", "Palampur", "Nurpur"],
-        "Mandi": ["Mandi", "Sundernagar"],
-        "Solan": ["Solan", "Nalagarh"],
-        "Una": ["Una", "Amb"],
-        "Hamirpur": ["Hamirpur", "Barsar"],
-        "Chamba": ["Chamba", "Dalhousie"],
-        "Kullu": ["Kullu", "Manali"],
-        "Bilaspur": ["Bilaspur", "Ghumarwin"],
-        "Sirmaur": ["Nahan", "Paonta Sahib"]
-      },
-      "Uttarakhand": {
-        "Dehradun": ["Dehradun", "Rishikesh", "Vikasnagar"],
-        "Haridwar": ["Haridwar", "Roorkee"],
-        "Nainital": ["Haldwani", "Nainital"],
-        "Almora": ["Almora", "Ranikhet"],
-        "Pithoragarh": ["Pithoragarh", "Didihat"],
-        "Udham Singh Nagar": ["Rudrapur", "Kashipur"],
-        "Pauri Garhwal": ["Pauri", "Kotdwar"],
-        "Tehri Garhwal": ["New Tehri", "Narendranagar"],
-        "Chamoli": ["Gopeshwar", "Joshimath"],
-        "Bageshwar": ["Bageshwar", "Kapkot"]
-      },
-      "Goa": {
-        "North Goa": ["Panaji", "Mapusa", "Bicholim"],
-        "South Goa": ["Margao", "Vasco da Gama", "Quepem"]
-      },
-      "Chandigarh": {
-        "Chandigarh": ["Chandigarh", "Manimajra"]
-      },
-      "Jammu and Kashmir": {
-        "Srinagar": ["Srinagar", "Ganderbal"],
-        "Jammu": ["Jammu", "Akhnoor"],
-        "Anantnag": ["Anantnag", "Bijbehara"],
-        "Baramulla": ["Baramulla", "Sopore"],
-        "Udhampur": ["Udhampur", "Ramnagar"],
-        "Kathua": ["Kathua", "Hiranagar"],
-        "Rajouri": ["Rajouri", "Nowshera"],
-        "Poonch": ["Poonch", "Mendhar"]
-      },
     };
 
     const DAILY_SUVICHAR = [
@@ -1347,45 +1112,16 @@
       { id: 'm5', profileId: 'KSI-1005', name: 'Rohan Panthi', phone: '9826555618', address: 'Gosainganj Market, Mohanlalganj, Lucknow', aadhaar: '812389015618', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Uttar Pradesh', district: 'Lucknow', city: 'Lucknow', tahsil: 'Mohanlalganj', gram: 'Gosainganj', platform: 'Direct', age: 29, gender: 'Male', profession: 'Chartered Accountant', education: 'CA', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: '', photo: makeAvatar('Rohan Panthi', '#0284c7') },
       { id: 'm7', profileId: 'KSI-1007', name: 'Mahesh Kori', phone: '9826111000', address: 'Ward 12, Station Road, Arang', aadhaar: '412389010001', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 54, gender: 'Male', profession: 'Farmer & Elder', education: 'Graduate', marriageStatus: 'Married', isPremium: true, oneLiner: '', photo: makeAvatar('Mahesh Kori', '#1e40af') },
       { id: 'm8', profileId: 'KSI-1008', name: 'Kavita Kori', phone: '9826111002', address: 'Ward 12, Station Road, Arang', aadhaar: '412389010002', idVerified: true, dnd: true, hidePhone: true, hiddenByAdmin: false, disputeFrozen: false, relationType: 'Spouse', relatedRef: 'KSI-1007', state: 'Chhattisgarh', district: 'Raipur', city: 'Raipur', tahsil: 'Arang', gram: 'Bhainsa', platform: 'WhatsApp', age: 50, gender: 'Female', profession: 'Homemaker', education: '12th', marriageStatus: 'Married', isPremium: false, oneLiner: '', photo: makeAvatar('Kavita Kori', '#be185d') }
-      { id: 'm20', profileId: 'KSI-1020', name: 'Anita Kori', phone: '9820011300', address: 'Main Road, Sanganer, Sanganer', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Rajasthan', district: 'Sanganer', city: 'Jaipur', tahsil: 'Sanganer', gram: 'Sanganer', platform: 'Direct', age: 26, gender: 'Female', profession: 'Teacher', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Anita Kori', '#be123c') },
-      { id: 'm21', profileId: 'KSI-1021', name: 'Vikash Mahour', phone: '9820111301', address: 'Main Road, Jodhpur, Jodhpur', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Rajasthan', district: 'Jodhpur', city: 'Jodhpur', tahsil: 'Jodhpur', gram: 'Jodhpur', platform: 'Direct', age: 28, gender: 'Male', profession: 'Engineer', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Vikash Mahour', '#be123c') },
-      { id: 'm22', profileId: 'KSI-1022', name: 'Pooja Kori', phone: '9820211302', address: 'Main Road, Haveli, Pune', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Maharashtra', district: 'Pune', city: 'Pune', tahsil: 'Haveli', gram: 'Haveli', platform: 'Direct', age: 24, gender: 'Female', profession: 'Nurse', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Pooja Kori', '#be123c') },
-      { id: 'm23', profileId: 'KSI-1023', name: 'Rahul Shakya', phone: '9820311303', address: 'Main Road, Nagpur, Nagpur', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Maharashtra', district: 'Nagpur', city: 'Nagpur', tahsil: 'Nagpur', gram: 'Nagpur', platform: 'Direct', age: 27, gender: 'Male', profession: 'Accountant', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Rahul Shakya', '#be123c') },
-      { id: 'm24', profileId: 'KSI-1024', name: 'Sneha Kori', phone: '9820411304', address: 'Main Road, Daskroi, Ahmedabad', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Gujarat', district: 'Ahmedabad', city: 'Ahmedabad', tahsil: 'Daskroi', gram: 'Daskroi', platform: 'Direct', age: 25, gender: 'Female', profession: 'Designer', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Sneha Kori', '#be123c') },
-      { id: 'm25', profileId: 'KSI-1025', name: 'Amit Verma', phone: '9820511305', address: 'Main Road, Surat, Surat', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Gujarat', district: 'Surat', city: 'Surat', tahsil: 'Surat', gram: 'Surat', platform: 'Direct', age: 30, gender: 'Male', profession: 'Business', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Amit Verma', '#be123c') },
-      { id: 'm26', profileId: 'KSI-1026', name: 'Neeraj Kori', phone: '9820611306', address: 'Main Road, New Delhi, New Delhi', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Delhi', district: 'New Delhi', city: 'New Delhi', tahsil: 'New Delhi', gram: 'New Delhi', platform: 'Direct', age: 29, gender: 'Male', profession: 'Software Engineer', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Neeraj Kori', '#be123c') },
-      { id: 'm27', profileId: 'KSI-1027', name: 'Divya Mahour', phone: '9820711307', address: 'Main Road, Saket, South Delhi', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Delhi', district: 'South Delhi', city: 'South Delhi', tahsil: 'Saket', gram: 'Saket', platform: 'Direct', age: 23, gender: 'Female', profession: 'Student', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Divya Mahour', '#be123c') },
-      { id: 'm28', profileId: 'KSI-1028', name: 'Manish Kori', phone: '9820811308', address: 'Main Road, Gurugram, Gurugram', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Haryana', district: 'Gurugram', city: 'Gurugram', tahsil: 'Gurugram', gram: 'Gurugram', platform: 'Direct', age: 31, gender: 'Male', profession: 'Manager', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Manish Kori', '#be123c') },
-      { id: 'm29', profileId: 'KSI-1029', name: 'Kiran Shakya', phone: '9820911309', address: 'Main Road, Ludhiana, Ludhiana', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Punjab', district: 'Ludhiana', city: 'Ludhiana', tahsil: 'Ludhiana', gram: 'Ludhiana', platform: 'Direct', age: 27, gender: 'Female', profession: 'Teacher', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Kiran Shakya', '#be123c') },
-      { id: 'm30', profileId: 'KSI-1030', name: 'Sanjay Kori', phone: '9821011310', address: 'Main Road, Danapur, Patna', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Bihar', district: 'Patna', city: 'Patna', tahsil: 'Danapur', gram: 'Danapur', platform: 'Direct', age: 32, gender: 'Male', profession: 'Farmer', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Sanjay Kori', '#be123c') },
-      { id: 'm31', profileId: 'KSI-1031', name: 'Rina Verma', phone: '9821111311', address: 'Main Road, Kolkata, Kolkata', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'West Bengal', district: 'Kolkata', city: 'Kolkata', tahsil: 'Kolkata', gram: 'Kolkata', platform: 'Direct', age: 26, gender: 'Female', profession: 'Pharmacist', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Rina Verma', '#be123c') },
-      { id: 'm32', profileId: 'KSI-1032', name: 'Deepak Kori', phone: '9821211312', address: 'Main Road, Ranchi, Ranchi', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Jharkhand', district: 'Ranchi', city: 'Ranchi', tahsil: 'Ranchi', gram: 'Ranchi', platform: 'Direct', age: 28, gender: 'Male', profession: 'Engineer', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Deepak Kori', '#be123c') },
-      { id: 'm33', profileId: 'KSI-1033', name: 'Meena Mahour', phone: '9821311313', address: 'Main Road, Bhubaneswar, Bhubaneswar', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Odisha', district: 'Bhubaneswar', city: 'Bhubaneswar', tahsil: 'Bhubaneswar', gram: 'Bhubaneswar', platform: 'Direct', age: 25, gender: 'Female', profession: 'Nurse', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Meena Mahour', '#be123c') },
-      { id: 'm34', profileId: 'KSI-1034', name: 'Arjun Kori', phone: '9821411314', address: 'Main Road, Hyderabad, Hyderabad', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Telangana', district: 'Hyderabad', city: 'Hyderabad', tahsil: 'Hyderabad', gram: 'Hyderabad', platform: 'Direct', age: 27, gender: 'Male', profession: 'Developer', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Arjun Kori', '#be123c') },
-      { id: 'm35', profileId: 'KSI-1035', name: 'Lakshmi Shakya', phone: '9821511315', address: 'Main Road, Bengaluru, Bengaluru', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Karnataka', district: 'Bengaluru', city: 'Bengaluru', tahsil: 'Bengaluru', gram: 'Bengaluru', platform: 'Direct', age: 24, gender: 'Female', profession: 'Designer', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Lakshmi Shakya', '#be123c') },
-      { id: 'm36', profileId: 'KSI-1036', name: 'Vijay Kori', phone: '9821611316', address: 'Main Road, Chennai, Chennai', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Tamil Nadu', district: 'Chennai', city: 'Chennai', tahsil: 'Chennai', gram: 'Chennai', platform: 'Direct', age: 29, gender: 'Male', profession: 'Technician', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Vijay Kori', '#be123c') },
-      { id: 'm37', profileId: 'KSI-1037', name: 'Anitha Verma', phone: '9821711317', address: 'Main Road, Kochi, Ernakulam', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Kerala', district: 'Ernakulam', city: 'Ernakulam', tahsil: 'Kochi', gram: 'Kochi', platform: 'Direct', age: 26, gender: 'Female', profession: 'Teacher', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Anitha Verma', '#be123c') },
-      { id: 'm38', profileId: 'KSI-1038', name: 'Rajesh Kori', phone: '9821811318', address: 'Main Road, Guwahati, Guwahati', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Assam', district: 'Guwahati', city: 'Guwahati', tahsil: 'Guwahati', gram: 'Guwahati', platform: 'Direct', age: 33, gender: 'Male', profession: 'Business', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Rajesh Kori', '#be123c') },
-      { id: 'm39', profileId: 'KSI-1039', name: 'Simran Kori', phone: '9821911319', address: 'Main Road, Shimla, Shimla', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Himachal Pradesh', district: 'Shimla', city: 'Shimla', tahsil: 'Shimla', gram: 'Shimla', platform: 'Direct', age: 24, gender: 'Female', profession: 'Student', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Simran Kori', '#be123c') },
-      { id: 'm40', profileId: 'KSI-1040', name: 'Nitin Mahour', phone: '9822011320', address: 'Main Road, Dehradun, Dehradun', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Uttarakhand', district: 'Dehradun', city: 'Dehradun', tahsil: 'Dehradun', gram: 'Dehradun', platform: 'Direct', age: 28, gender: 'Male', profession: 'Engineer', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: true, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Nitin Mahour', '#be123c') },
-      { id: 'm41', profileId: 'KSI-1041', name: 'Geeta Kori', phone: '9822111321', address: 'Main Road, Margao, South Goa', aadhaar: '', idVerified: true, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Goa', district: 'South Goa', city: 'Margao', tahsil: 'Margao', gram: 'Margao', platform: 'Direct', age: 27, gender: 'Female', profession: 'Nurse', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Geeta Kori', '#be123c') },
-      { id: 'm42', profileId: 'KSI-1042', name: 'Harpreet Kori', phone: '9822211322', address: 'Main Road, Chandigarh, Chandigarh', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Chandigarh', district: 'Chandigarh', city: 'Chandigarh', tahsil: 'Chandigarh', gram: 'Chandigarh', platform: 'Direct', age: 30, gender: 'Male', profession: 'Manager', education: 'Graduate', marriageStatus: 'Looking for Match', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Harpreet Kori', '#be123c') },
-      { id: 'm43', profileId: 'KSI-1043', name: 'Ayesha Shakya', phone: '9822311323', address: 'Main Road, Jammu, Jammu', aadhaar: '', idVerified: false, dnd: false, hidePhone: false, hiddenByAdmin: false, disputeFrozen: false, relationType: '', relatedRef: '', state: 'Jammu and Kashmir', district: 'Jammu', city: 'Jammu', tahsil: 'Jammu', gram: 'Jammu', platform: 'Direct', age: 25, gender: 'Female', profession: 'Teacher', education: 'Graduate', marriageStatus: 'Married', isPremium: false, oneLiner: 'Family values, education and respect.', photo: makeAvatar('Ayesha Shakya', '#be123c') },
     ];
 
     const DEFAULT_ADHYAKSH = [
       { id: 'ad1', name: 'श्री रामेश्वर कोरी', post: 'राष्ट्रीय अध्यक्ष (All India)', region: 'New Delhi, India', phone: '9826000001', photo: makeAvatar('R K', '#881337') },
       { id: 'ad2', name: 'श्री सुरेश माहौर', post: 'प्रदेश अध्यक्ष (Chhattisgarh)', region: 'Raipur, CG', phone: '9826000002', photo: makeAvatar('S M', '#b45309') }
-      { id: 'ad3', name: 'श्री राजेश कोरी', post: 'प्रदेश अध्यक्ष (Rajasthan)', region: 'Jaipur, RJ', phone: '9826000003', photo: makeAvatar('R K', '#0e7490') },
-      { id: 'ad4', name: 'श्रीमती सुनीता माहौर', post: 'महिला प्रकोष्ठ अध्यक्ष', region: 'Pune, MH', phone: '9826000004', photo: makeAvatar('S M', '#a21caf') },
-      { id: 'ad5', name: 'श्री अमित वर्मा', post: 'युवा प्रकोष्ठ अध्यक्ष', region: 'Delhi', phone: '9826000005', photo: makeAvatar('A V', '#15803d') }
     ];
 
     const DEFAULT_NEWS = [
       { id: 'n1', title: 'कोरी समाज परिचय सम्मेलन व डायरेक्टरी अभियान', category: 'Event', date: new Date().toISOString().slice(0, 10), body: 'सभी जिला और तहसील समन्वयकों से अनुरोध है कि अपने ग्राम के परिवारों को डिजिटल डायरेक्टरी से जोड़ें।' },
       { id: 'n2', title: 'शिक्षा व रोजगार सहायता प्रकोष्ठ की नई पहल', category: 'Notice', date: new Date().toISOString().slice(0, 10), body: 'युवाओं के मार्गदर्शन और विवाह परिचय के लिए पिनकोड-आधारित सर्च अब लाइव है।' }
-      { id: 'n3', title: 'नए राज्यों में डायरेक्टरी विस्तार — अब पूरा भारत', category: 'Notice', date: new Date().toISOString().slice(0, 10), body: 'अब सभी राज्यों के जिला / तहसील / ग्राम डेटा उपलब्ध है। अपना पिनकोड डालकर सही जिला खोजें।' },
-      { id: 'n4', title: 'प्रीमियम अपग्रेड अब इंस्टेंट — कोई पेमेंट नहीं', category: 'Event', date: new Date().toISOString().slice(0, 10), body: 'Free सदस्य अब एक टैप में Premium बन सकते हैं। Premium को ज्यादा देखने की सुविधा और सीमित एडिट मिलेगा।' }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -1597,7 +1333,7 @@
         ? `<button id="btnQuickUpgrade" class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">Pay &amp; Upgrade</button>` : '';
       const upg = document.getElementById('btnQuickUpgrade');
       if (upg) upg.addEventListener('click', openPaymentModal);
-      lucide.createIcons();
+      if(window.lucide && window.lucide.createIcons){ try{ window.lucide.createIcons(); }catch(e){} }
     }
 
     /* =========================================================
@@ -2422,7 +2158,7 @@
       if (state.activeTab === 'tree') renderTree();
       if (state.activeTab === 'connectors') renderWelcomeQueue();
       if (state.activeTab === 'admin') renderAdmin();
-      lucide.createIcons();
+      if(window.lucide && window.lucide.createIcons){ try{ window.lucide.createIcons(); }catch(e){} }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -3151,7 +2887,7 @@
       renderAll();
     });
   </script>
-  <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(function(){}); }</script>
+  <script>try{ if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(function(){}); } }catch(e){} window.addEventListener("error",function(e){ try{ var el=document.getElementById("toast"); if(el){ el.textContent="Error: "+(e.message||"unknown"); el.classList.remove("hidden"); } }catch(_){}});</script>
 
 <!-- ===== CORRECTION PATCH (keeps original core structure) ===== -->
 <script>
@@ -3215,8 +2951,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(edit && (txt==='edit'||txt.startsWith('edit ')) && !edit.classList.contains('btn-edit-staged')){ e.preventDefault(); e.stopPropagation(); if(typeof showToast==='function') showToast('Free: view only. Tap 👑 Premium (free instant upgrade) to edit.'); }
     }
   },true);
-  setInterval(applyPermissions,1200);
-  new MutationObserver(applyPermissions).observe(document.body,{childList:true,subtree:true});
+  var _permTimer=null; function schedulePerm(){ clearTimeout(_permTimer); _permTimer=setTimeout(applyPermissions,300); }
+  document.getElementById('roleSelector')?.addEventListener('change',schedulePerm);
+  new MutationObserver(function(){ /* throttled - no direct re-render */ }).observe(document.body,{childList:true,subtree:true});
   applyPermissions();
   // 3) IMPORT CONTACTS for ALL + VCF/CSV bulk for ADMIN
   function parseVCF(text){
@@ -3300,15 +3037,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
   }
   // 3) Biodata Modal Address Privacy: hide Full Address for Free/Premium, keep District/State
-  new MutationObserver(()=>{
-    const body=$('msgModalBody'); const modal=$('messageModal'); if(!body||modal?.classList.contains('hidden')) return;
+  var _privacyDone=false; new MutationObserver(()=>{
+    if(_privacyDone) return; const body=$('msgModalBody'); const modal=$('messageModal'); if(!body||modal?.classList.contains('hidden')) return;
     const r=role(); if(r==='admin') return;
     body.querySelectorAll('div,p,span').forEach(el=>{
       const t=(el.textContent||'');
       if(/full address|पूरा पता|street|full-address/i.test(t) && t.length<600 && !el.dataset.privacyFixed){
         el.dataset.privacyFixed='1'; el.innerHTML='<span class="text-amber-700 font-bold">🔒 Full Address Hidden</span> <span class="text-slate-500">— Premium मेंबरशिप लेने पर पूरा पता दिखेगा। District / State ऊपर दिख रहा है।</span>';
       }
-    });
+    }); if(body.querySelector('[data-privacy-fixed]')) _privacyDone=true;
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
  },800);
 });
@@ -3316,20 +3053,30 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 <script>
-(function(){
-  window.PIN_FALLBACK={"492001":{s:"Chhattisgarh",d:"Raipur",c:"Raipur"},"110001":{s:"Delhi",d:"New Delhi",c:"New Delhi"},"400001":{s:"Maharashtra",d:"Mumbai",c:"Mumbai"},"560001":{s:"Karnataka",d:"Bengaluru",c:"Bengaluru"},"600001":{s:"Tamil Nadu",d:"Chennai",c:"Chennai"},"700001":{s:"West Bengal",d:"Kolkata",c:"Kolkata"},"302001":{s:"Rajasthan",d:"Jaipur",c:"Jaipur"},"380001":{s:"Gujarat",d:"Ahmedabad",c:"Ahmedabad"},"800001":{s:"Bihar",d:"Patna",c:"Patna"},"226001":{s:"Uttar Pradesh",d:"Lucknow",c:"Lucknow"},"462001":{s:"Madhya Pradesh",d:"Bhopal",c:"Bhopal"},"834001":{s:"Jharkhand",d:"Ranchi",c:"Ranchi"}};
-  window.addEventListener('error',function(e){console.warn('Handled:',e.message);});
-  document.addEventListener('submit',function(e){
-    var phone=e.target.querySelector('input[type="tel"], #jPhone, #mPhone, #qcPhone');
-    if(phone && phone.value){var d=phone.value.replace(/\D/g,'').slice(-10); if(d.length!==10){e.preventDefault(); alert('कृपया सही 10-अंकों का मोबाइल नंबर डालें।');}}
-  },true);
+document.addEventListener('DOMContentLoaded',function(){
   setTimeout(function(){
-    var sel=document.getElementById('roleSelector'); if(!sel) return;
-    var b=document.createElement('span'); b.id='roleBadge'; b.style.cssText='font-size:11px;font-weight:700;background:#f59e0b;color:#7c2d12;padding:4px 8px;border-radius:999px';
-    b.textContent='Role: '+(sel.value||'admin').toUpperCase(); sel.parentNode.insertBefore(b,sel);
-    sel.addEventListener('change',function(){b.textContent='Role: '+sel.value.toUpperCase();});
-  },900);
-})();
+    try{
+      var checks=[];
+      function chk(name,ok){ checks.push(name+': '+(ok?'PASS':'FAIL')); }
+      chk('Tabs nav', !!document.querySelector('[data-tab="home"]'));
+      chk('Pay button', !!document.getElementById('btnOpenPayModal'));
+      chk('Role selector', !!document.getElementById('roleSelector'));
+      chk('Home PIN input', !!document.getElementById('homePincodeInput'));
+      chk('Directory PIN Go', !!document.getElementById('btnDirPinSearch'));
+      chk('Matches Search', !!document.getElementById('patchMatchSearchBtn')||!!document.getElementById('btnResetMatchFilters'));
+      chk('Import bar', !!document.getElementById('patchImportBar'));
+      chk('Join PIN', !!document.getElementById('jPincode'));
+      chk('Member modal', !!document.getElementById('memberModal'));
+      chk('Toast', !!document.getElementById('toast'));
+      var fails=checks.filter(function(c){return c.indexOf('FAIL')>-1});
+      var bar=document.createElement('div'); bar.id='selfTestBar';
+      bar.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#111827;color:#fff;font-size:11px;padding:8px 10px;border-radius:12px;max-height:120px;overflow:auto';
+      bar.innerHTML='<b>Self-Test: '+(fails.length?'⚠️ '+fails.length+' FAIL':'✅ ALL PASS')+'</b> — '+checks.join(' • ')+' <button onclick="this.parentNode.remove()" style="float:right;background:#f59e0b;color:#000;border:0;padding:2px 8px;border-radius:8px;font-weight:700">Close</button>';
+      document.body.appendChild(bar);
+      console.log('[SelfTest]', checks.join(' | '));
+    }catch(e){ console.warn('SelfTest error', e); }
+  },1200);
+});
 </script>
 
 </body>
