@@ -1,23 +1,36 @@
-# Kori Samaj India — GitHub Pages
+# Kori Samaj India — App Ready Code
 
-## Files (sabko ek hi repo / folder me rakho)
-- `index.html` — main app (sab functions isi me hain)
-- `manifest.json` — PWA manifest (installable app)
-- `sw.js` — service worker (offline + fast load, PIN API hamesha fresh)
-- `icon-192.png` / `icon-512.png` — app icons
+## Folder Structure (Github folder me yehi files hain)
+```
+Github/
+├── index.html      → Poori App UI (Home, Matches, Directory, Tree, Connect, Admin)
+├── style.css       → Saari styling / responsive design
+├── app.js          → Saare features ka working logic + localStorage save
+├── manifest.json   → PWA manifest (mobile install)
+├── README.md       → Ye file
+├── .gitignore
+└── assets/         → Apni photos yahan daalo (leader1.jpg, leader2.jpg)
+```
 
-## Upload
-GitHub → Repo → Add file → Upload files → ye 5 files select karo → Commit changes
+## GitHub pe daalne ke steps
+1. GitHub.com → New Repository → naam `kori-samaj-india` → Create
+2. Is `Github` folder ki saari files upload karo (Add file → Upload files)
+3. Settings → Pages → Branch: `main` → Folder: `/ (root)` → Save
+4. Link milega: `https://<tumhara-username>.github.io/kori-samaj-india/`
 
-## GitHub Pages ON karna
-Repo → Settings → Pages → Branch: `main` → Folder: `/ (root)` → Save
-Phir link milega: https://<username>.github.io/<repo>/
+## Local me chalane ke liye
+- `index.html` ko double-click karke browser me kholo — koi server / build nahi chahiye.
+- Ya VS Code me Live Server se chalao.
 
-## Test (khulte hi)
-- Neeche `Self-Test: ✅ ALL PASS` dikhna chahiye
-- Hard refresh: mobile Chrome me 3-dot → Reload / private tab me kholo (purani cached file na khule)
-- Pay & Upgrade → 1 tap me Free → Premium, koi payment nahi
-- Home PIN `492001` → Chhattisgarh / Raipur auto-fill
+## Features Working
+- PIN search, State→District→City→Tahsil→Gram filter
+- Matches filter, One Liner, Biodata Auto-Fill, Shortlist, View Biodata
+- Directory Add/Edit/Delete, Select All, Hide, Export/Import CSV
+- Family Tree Add Father/Mother/Spouse/Child/Sibling
+- Connectors Accept/Decline, DND ON/OFF
+- Premium ₹199 toggle — Free me Mobile/Address hidden, Premium me visible
+- Admin — Adhyaksh Add/Delete, News Add/Delete, Reset Demo Data
+- Sab data browser ke localStorage me save hota hai.
 
-## Note
-Internet hone par Tailwind / Lucide / Fonts CDN se aayenge. Offline me bhi app khulega (cached shell), PIN lookup ke liye net chahiye — warna fallback PIN map kaam karega.
+## Admin
+Amit Kumar Tantuway — +91 8461832720
