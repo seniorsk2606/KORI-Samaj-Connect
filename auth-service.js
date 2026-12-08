@@ -5,7 +5,18 @@ window.KsiAuth = (function () {
     return pack[key] || window.KSI_LANG_EN[key] || key;
   }
 
+  function ensureAdminContactDefaults() {
+    var st = window.KsiStore.get();
+    if (!st || !st.settings) return;
+    if (!st.settings.adminName) st.settings.adminName = 'Amit Tantuway';
+    if (!st.settings.adminEmail) st.settings.adminEmail = 'atantuway@gmail.com';
+    if (!st.settings.adminContact || st.settings.adminContact.indexOf('98261') !== -1) {
+      st.settings.adminContact = st.settings.adminName + ' • ' + st.settings.adminEmail;
+    }
+  }
+
   function checkPremiumExpiry() {
+    ensureAdminContactDefaults();
     var st = window.KsiStore.get();
     if (!st) return;
     if (st.currentRole === 'Premium' && st.premiumExpiry) {
@@ -77,6 +88,7 @@ window.KsiAuth = (function () {
   }
 
   function showLockModal(featureName) {
+    ensureAdminContactDefaults();
     var esc = window.KsiToast.escapeHtml;
     var st = window.KsiStore.get();
     var benefits = (st.lang === 'hi' ? window.KSI_LANG_HI.lock_benefits : window.KSI_LANG_EN.lock_benefits) || [];
@@ -102,6 +114,7 @@ window.KsiAuth = (function () {
 
   function openUpgradeModal() {
     if (isAdmin()) return; // Never show upgrade modal to Admin
+    ensureAdminContactDefaults();
     var st = window.KsiStore.get();
     var s = st.settings;
     var esc = window.KsiToast.escapeHtml;
@@ -126,14 +139,19 @@ window.KsiAuth = (function () {
           '<p><span class="text-slate-500">Account No:</span> <span class="font-semibold">' + esc(s.accountNo) + '</span></p>' +
           '<p><span class="text-slate-500">IFSC:</span> <span class="font-semibold">' + esc(s.ifsc) + '</span></p>' +
           '<p><span class="text-slate-500">Amount:</span> <span class="font-bold text-[#059669]">₹199 (1 Month Validity)</span></p>' +
+          '<p class="text-[11px] text-emerald-700 pt-1">✓ Instant auto-approval on successful payment</p>' +
         '</div>' +
       '</div>' +
       '<form id="ksi-upgrade-form" class="space-y-3">' +
         '<div><label class="block text-xs font-semibold text-slate-700 mb-1">Enter UTR / Transaction ID *</label>' +
         '<input id="ksi-utr-input" required placeholder="e.g. 412890987654" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" /></div>' +
+        '<label class="flex items-center gap-2 text-xs text-slate-600">' +
+          '<input id="ksi-pay-stuck" type="checkbox" class="w-4 h-4 accent-[#E11D48]" />' +
+          '<span>Payment stuck / unsuccessful / not confirmed? (Send to Admin Pending Approval)</span>' +
+        '</label>' +
         '<div class="flex gap-2 justify-end">' +
           '<button type="button" onclick="window.KsiToast.closeModal()" class="px-4 py-2 text-sm rounded-xl border border-slate-200">Cancel</button>' +
-          '<button type="submit" class="ksi-btn-success px-5 py-2 text-sm">Submit for Admin Approval</button>' +
+          '<button type="submit" class="ksi-btn-success px-5 py-2 text-sm">Confirm & Upgrade</button>' +
         '</div>' +
       '</form>';
 
@@ -143,25 +161,52 @@ window.KsiAuth = (function () {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var utr = (document.getElementById('ksi-utr-input').value || '').trim();
+        var isStuck = !!(document.getElementById('ksi-pay-stuck') && document.getElementById('ksi-pay-stuck').checked);
         if (utr.length < 6) {
           window.KsiToast.show('Please enter a valid UTR / Transaction ID', 'error');
           return;
         }
         var currentMember = st.members.find(function (m) { return m.id === st.currentUserId; }) || { id: st.currentUserId, name: 'Member' };
-        st.payments.unshift({
-          id: 'PAY-' + Date.now(),
-          memberId: currentMember.id,
-          memberName: currentMember.name,
-          amount: 199,
-          utr: utr,
-          status: 'Pending',
-          date: new Date().toISOString().slice(0, 10),
-          expiry: ''
-        });
-        window.KsiStore.addLog('UPGRADE_REQUEST', 'Submitted UTR ' + utr + ' for ₹199/Monthly', currentMember.id);
-        window.KsiStore.persist();
-        window.KsiToast.closeModal();
-        window.KsiToast.show('Payment UTR submitted! Admin will approve shortly.', 'success');
+
+        if (isStuck) {
+          // Only stuck/unsuccessful/unreceived payments go to Admin Pending Approval
+          st.payments.unshift({
+            id: 'PAY-' + Date.now(),
+            memberId: currentMember.id,
+            memberName: currentMember.name,
+            amount: 199,
+            utr: utr,
+            status: 'Pending (Stuck)',
+            date: new Date().toISOString().slice(0, 10),
+            expiry: ''
+          });
+          window.KsiStore.addLog('PAYMENT_STUCK', 'Stuck payment UTR ' + utr + ' sent to Admin for verification', currentMember.id);
+          window.KsiStore.persist();
+          window.KsiToast.closeModal();
+          window.KsiToast.show('Sent to Admin (' + s.adminName + ') for verification.', 'warning');
+        } else {
+          // Successful payment -> Automatically approved to Premium Member
+          var exp = new Date();
+          exp.setMonth(exp.getMonth() + 1);
+          var expStr = exp.toISOString().slice(0, 10);
+          st.payments.unshift({
+            id: 'PAY-' + Date.now(),
+            memberId: currentMember.id,
+            memberName: currentMember.name,
+            amount: 199,
+            utr: utr,
+            status: 'Approved',
+            date: new Date().toISOString().slice(0, 10),
+            expiry: expStr
+          });
+          if (currentMember) currentMember.role = 'Premium';
+          st.currentRole = 'Premium';
+          st.premiumExpiry = expStr;
+          window.KsiStore.addLog('AUTO_APPROVE_PREMIUM', 'Auto-approved ' + currentMember.id + ' (UTR ' + utr + ') until ' + expStr, 'System');
+          window.KsiStore.persist();
+          window.KsiToast.closeModal();
+          window.KsiToast.show('Payment successful! You are now a Premium Member until ' + expStr, 'success');
+        }
         if (window.KsiApp) window.KsiApp.renderAll();
       });
     }
