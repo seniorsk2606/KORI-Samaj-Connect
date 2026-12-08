@@ -4,25 +4,51 @@ window.KsiAdmin = (function () {
     if (!el || !window.KsiAuth.isAdmin()) return;
     var st = window.KsiStore.get();
     var s = st.settings;
+    if (!s.adminName) s.adminName = 'Amit Tantuway';
+    if (!s.adminEmail) s.adminEmail = 'atantuway@gmail.com';
+    if (!s.adminContact || s.adminContact.indexOf('98261') !== -1) {
+      s.adminContact = s.adminName + ' • ' + s.adminEmail;
+    }
+
     var t = window.KsiAuth.t;
     var esc = window.KsiToast.escapeHtml;
 
-    var approvalsHtml = st.payments.length === 0
-      ? '<p class="text-xs text-slate-400">No payment requests yet.</p>'
-      : '<div class="space-y-2">' + st.payments.map(function (p) {
-        var badge = p.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (p.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
-        return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">' +
-          '<div><p class="font-bold text-slate-900">' + esc(p.memberName) + ' (' + esc(p.memberId) + ')</p>' +
-          '<p class="text-slate-600">UTR: <strong>' + esc(p.utr) + '</strong> • ₹' + esc(p.amount) + ' • ' + esc(p.date) + '</p></div>' +
-          '<div class="flex items-center gap-2">' +
-            '<span class="px-2 py-0.5 rounded-full font-bold ' + badge + '">' + esc(p.status) + '</span>' +
-            (p.status === 'Pending'
-              ? '<button type="button" onclick="window.KsiAdmin.approvePayment(\'' + esc(p.id) + '\')" class="ksi-btn-success px-2.5 py-1">Approve</button>' +
-                '<button type="button" onclick="window.KsiAdmin.rejectPayment(\'' + esc(p.id) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold">Reject</button>'
-              : '') +
-          '</div>' +
+    // Pending Approval is ONLY needed for stuck, unsuccessful, or unreceived payments;
+    // normal successful payments auto-approve to Premium.
+    var pendingOnly = st.payments.filter(function (p) {
+      return p.status && p.status.indexOf('Pending') === 0;
+    });
+    var recentApproved = st.payments.filter(function (p) {
+      return p.status === 'Approved' || p.status === 'Rejected';
+    });
+
+    var approvalsHtml = (pendingOnly.length === 0 && recentApproved.length === 0)
+      ? '<p class="text-xs text-slate-400">No stuck or unverified payments.</p>'
+      : '<div class="space-y-2">' +
+          (pendingOnly.length === 0
+            ? '<p class="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">✓ No stuck/unsuccessful payments pending. All successful payments auto-approve to Premium.</p>'
+            : pendingOnly.map(function (p) {
+              return '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+                '<div><p class="font-bold text-slate-900">' + esc(p.memberName) + ' (' + esc(p.memberId) + ')</p>' +
+                '<p class="text-slate-600">UTR: <strong>' + esc(p.utr) + '</strong> • ₹' + esc(p.amount) + ' • ' + esc(p.date) + '</p></div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">' + esc(p.status) + '</span>' +
+                  '<button type="button" onclick="window.KsiAdmin.approvePayment(\'' + esc(p.id) + '\')" class="ksi-btn-success px-2.5 py-1">Approve</button>' +
+                  '<button type="button" onclick="window.KsiAdmin.rejectPayment(\'' + esc(p.id) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold">Not Received</button>' +
+                '</div>' +
+              '</div>';
+            }).join('')) +
+          recentApproved.slice(0, 5).map(function (p) {
+            var badge = p.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+            return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+              '<div><span class="font-semibold text-slate-800">' + esc(p.memberName) + '</span> • UTR: <strong>' + esc(p.utr) + '</strong></div>' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="px-2 py-0.5 rounded-full font-bold ' + badge + '">' + esc(p.status) + '</span>' +
+                (p.status === 'Approved' ? '<button type="button" onclick="window.KsiAdmin.rejectPayment(\'' + esc(p.id) + '\')" class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-medium">Mark Unreceived</button>' : '') +
+              '</div>' +
+            '</div>';
+          }).join('') +
         '</div>';
-      }).join('') + '</div>';
 
     var logsHtml = st.logs.slice(0, 25).map(function (lg) {
       return '<div class="py-1.5 border-b border-slate-100 flex items-start justify-between gap-2 text-xs">' +
@@ -58,13 +84,14 @@ window.KsiAdmin = (function () {
           '<h3 class="text-base font-bold text-[#881337] mb-3">' + esc(t('admin_payment_title')) + '</h3>' +
           '<form id="adm-pay-form" class="space-y-2.5 text-xs">' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
-              '<div><label class="font-semibold block mb-1">Admin Contact</label><input id="ap-contact" value="' + esc(s.adminContact) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
+              '<div><label class="font-semibold block mb-1">Admin Name</label><input id="ap-name" value="' + esc(s.adminName) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
+              '<div><label class="font-semibold block mb-1">Admin Email</label><input id="ap-email" type="email" value="' + esc(s.adminEmail) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
               '<div><label class="font-semibold block mb-1">UPI ID</label><input id="ap-upi" value="' + esc(s.upiId) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
               '<div><label class="font-semibold block mb-1">Bank Name</label><input id="ap-bank" value="' + esc(s.bankName) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
               '<div><label class="font-semibold block mb-1">Account No</label><input id="ap-acc" value="' + esc(s.accountNo) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
               '<div><label class="font-semibold block mb-1">IFSC Code</label><input id="ap-ifsc" value="' + esc(s.ifsc) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
-              '<div><label class="font-semibold block mb-1">Gateway Link</label><input id="ap-gw" value="' + esc(s.gatewayLink) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
             '</div>' +
+            '<div><label class="font-semibold block mb-1">Gateway Link</label><input id="ap-gw" value="' + esc(s.gatewayLink) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
             '<div><label class="font-semibold block mb-1">Upload UPI QR Image</label><input id="ap-qr" type="file" accept="image/*" class="text-xs" /></div>' +
             '<button type="submit" class="ksi-btn-primary px-4 py-2 text-xs">Save Banking Settings</button>' +
           '</form>' +
@@ -92,7 +119,11 @@ window.KsiAdmin = (function () {
 
       // Approvals & Audit Logs
       '<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">' +
-        '<div class="ksi-card p-5"><h3 class="text-base font-bold text-[#881337] mb-3">' + esc(t('admin_approvals_title')) + '</h3>' + approvalsHtml + '</div>' +
+        '<div class="ksi-card p-5">' +
+          '<h3 class="text-base font-bold text-[#881337]">' + esc(t('admin_approvals_title')) + '</h3>' +
+          '<p class="text-[11px] text-slate-500 mb-3">Only needed when payment is stuck, unsuccessful, or money not received. Successful payments auto-approve.</p>' +
+          approvalsHtml +
+        '</div>' +
         '<div class="ksi-card p-5"><h3 class="text-base font-bold text-[#881337] mb-3">' + esc(t('admin_logs_title')) + '</h3><div class="max-h-64 overflow-y-auto">' + logsHtml + '</div></div>' +
       '</div>' +
 
@@ -111,16 +142,19 @@ window.KsiAdmin = (function () {
     });
     document.getElementById('adm-pay-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      s.adminContact = document.getElementById('ap-contact').value.trim();
+      s.adminName = document.getElementById('ap-name').value.trim();
+      s.adminEmail = document.getElementById('ap-email').value.trim();
+      s.adminContact = s.adminName + ' • ' + s.adminEmail;
       s.upiId = document.getElementById('ap-upi').value.trim();
       s.bankName = document.getElementById('ap-bank').value.trim();
       s.accountNo = document.getElementById('ap-acc').value.trim();
       s.ifsc = document.getElementById('ap-ifsc').value.trim();
       s.gatewayLink = document.getElementById('ap-gw').value.trim();
       s.qrDataUrl = qrData;
-      window.KsiStore.addLog('UPDATE_PAYMENT_SETTINGS', 'Updated UPI/Bank details');
+      window.KsiStore.addLog('UPDATE_PAYMENT_SETTINGS', 'Updated Admin/UPI/Bank details');
       window.KsiStore.persist();
-      window.KsiToast.show('Banking settings saved', 'success');
+      window.KsiToast.show('Admin & Banking settings saved', 'success');
+      if (window.KsiApp) window.KsiApp.renderHeader();
     });
 
     document.getElementById('adm-otp-live').addEventListener('change', function () {
@@ -164,7 +198,7 @@ window.KsiAdmin = (function () {
     var m = st.members.find(function (x) { return x.id === p.memberId; });
     if (m) m.role = 'Premium';
     if (p.memberId === st.currentUserId) st.premiumExpiry = p.expiry;
-    window.KsiStore.addLog('APPROVE_PREMIUM', 'Approved ' + p.memberId + ' until ' + p.expiry);
+    window.KsiStore.addLog('APPROVE_PREMIUM', 'Manually approved stuck payment for ' + p.memberId + ' until ' + p.expiry);
     window.KsiStore.persist();
     window.KsiToast.show('Approved Premium for ' + p.memberName, 'success');
     render();
@@ -176,8 +210,15 @@ window.KsiAdmin = (function () {
     var p = st.payments.find(function (x) { return x.id === payId; });
     if (!p) return;
     p.status = 'Rejected';
-    window.KsiStore.addLog('REJECT_PREMIUM', 'Rejected payment ' + p.utr + ' for ' + p.memberId);
+    var m = st.members.find(function (x) { return x.id === p.memberId; });
+    if (m && m.role === 'Premium') m.role = 'Free';
+    if (p.memberId === st.currentUserId && st.currentRole === 'Premium') {
+      st.currentRole = 'Free';
+      st.premiumExpiry = null;
+    }
+    window.KsiStore.addLog('REJECT_PREMIUM', 'Marked payment ' + p.utr + ' as not received for ' + p.memberId);
     window.KsiStore.persist();
+    window.KsiToast.show('Payment marked as not received', 'info');
     render();
   }
 
