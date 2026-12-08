@@ -112,14 +112,16 @@ window.KSI_SEED_DATA = {
   ],
   payments: [
     { id: "PAY-1", memberId: "KSI-1001", memberName: "Rajesh Kumar Kori", amount: 199, utr: "412890123456", status: "Approved", date: "2026-12-01", expiry: "2027-01-01" },
-    { id: "PAY-2", memberId: "KSI-1002", memberName: "Priya Kori", amount: 199, utr: "412890654321", status: "Pending", date: "2026-12-08", expiry: "" }
+    { id: "PAY-2", memberId: "KSI-1002", memberName: "Priya Kori", amount: 199, utr: "412890654321", status: "Pending (Stuck)", date: "2026-12-08", expiry: "" }
   ],
   logs: [
     { id: "LG-1", time: "2026-12-08 18:30", actor: "Admin", action: "SYNC_CONNECTOR", detail: "Synced WhatsApp group Kori Samaj UP-MP (142 members)" },
-    { id: "LG-2", time: "2026-12-08 14:15", actor: "KSI-1002", action: "UPGRADE_REQUEST", detail: "Submitted UTR 412890654321 for ₹199/Monthly Premium" }
+    { id: "LG-2", time: "2026-12-08 14:15", actor: "KSI-1002", action: "PAYMENT_STUCK", detail: "Reported stuck payment UTR 412890654321 for ₹199/Monthly Premium" }
   ],
   settings: {
-    adminContact: "+91 98261 00001",
+    adminName: "Amit Tantuway",
+    adminEmail: "atantuway@gmail.com",
+    adminContact: "Amit Tantuway • atantuway@gmail.com",
     upiId: "korisamajindia@upi",
     bankName: "State Bank of India",
     accountNo: "39481029384",
