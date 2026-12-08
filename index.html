@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kori Samaj India — एकता, परिवार और रिश्ते</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="header/header.css" />
+</head>
+<body class="bg-[#FFF7F7] text-slate-800 min-h-screen flex flex-col">
+  <div id="lang-setup-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-[#4C0519] via-[#881337] to-[#BE123C] flex items-center justify-center p-4"></div>
+
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
+    <header id="app-header"></header>
+    <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+      <section id="tab-home" class="tab-panel"></section>
+      <section id="tab-matches" class="tab-panel hidden"></section>
+      <section id="tab-directory" class="tab-panel hidden"></section>
+      <section id="tab-family-tree" class="tab-panel hidden"></section>
+      <section id="tab-connectors" class="tab-panel hidden"></section>
+      <section id="tab-admin" class="tab-panel hidden"></section>
+      <section id="tab-extras" class="tab-panel hidden"></section>
+    </main>
+    <footer id="app-footer" class="bg-white border-t border-rose-100 py-4 px-4 text-xs text-slate-500"></footer>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm"></div>
+
+  <script src="data/lang-en.js"></script>
+  <script src="data/lang-hi.js"></script>
+  <script src="data/seed-data.js"></script>
+  <script src="services/toast-service.js"></script>
+  <script src="services/store.js"></script>
+  <script src="services/auth-service.js"></script>
+  <script src="services/location-service.js"></script>
+  <script src="services/sync-service.js"></script>
+  <script src="leaders/leaders.js"></script>
+  <script src="header/header.js"></script>
+  <script src="home/home.js"></script>
+  <script src="matches/matches.js"></script>
+  <script src="directory/directory.js"></script>
+  <script src="family-tree/family-tree.js"></script>
+  <script src="connectors/connectors.js"></script>
+  <script src="admin/admin.js"></script>
+  <script src="extras/extras.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.KsiApp && typeof window.KsiApp.init === 'function') {
+        window.KsiApp.init();
+      }
+    });
+  </script>
+</body>
+</html>
