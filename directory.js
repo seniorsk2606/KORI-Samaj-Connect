@@ -48,6 +48,7 @@ window.KsiDirectory = (function () {
   function render() {
     var el = document.getElementById('tab-directory');
     if (!el) return;
+    var st = window.KsiStore.get();
     var t = window.KsiAuth.t;
     var esc = window.KsiToast.escapeHtml;
     var isAdmin = window.KsiAuth.isAdmin();
@@ -58,7 +59,11 @@ window.KsiDirectory = (function () {
     var cardsHtml = list.length === 0
       ? '<div class="ksi-card p-8 text-center text-sm text-slate-500">No members match your search criteria.</div>'
       : '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">' + list.map(function (m) {
+        var isOwner = m.id === st.currentUserId;
         var initials = m.name.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+        var avatarHtml = m.photo
+          ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" class="w-11 h-11 rounded-full object-cover border border-rose-200 shrink-0" />'
+          : '<div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#881337] to-[#E11D48] text-white font-bold text-sm flex items-center justify-center shrink-0">' + esc(initials) + '</div>';
         var statusCls = m.status === 'Verified' ? 'bg-emerald-100 text-emerald-800' : (m.status === 'Hidden' ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800');
         // STRICT: Admin does NOT see Premium badge on members
         var roleTag = (!isAdmin && m.role === 'Premium') ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FACC15] text-amber-950">★ Premium</span>' : '';
@@ -67,7 +72,7 @@ window.KsiDirectory = (function () {
           '<div>' +
             '<div class="flex items-start justify-between gap-2">' +
               '<div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="window.KsiDirectory.openMemberModal(\'' + esc(m.id) + '\')">' +
-                '<div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#881337] to-[#E11D48] text-white font-bold text-sm flex items-center justify-center shrink-0">' + esc(initials) + '</div>' +
+                avatarHtml +
                 '<div class="min-w-0">' +
                   '<h4 class="font-bold text-slate-900 text-sm truncate hover:text-[#E11D48]">' + esc(m.name) + '</h4>' +
                   '<p class="text-[11px] font-semibold text-[#E11D48]">' + esc(m.id) + ' ' + roleTag + '</p>' +
@@ -85,6 +90,7 @@ window.KsiDirectory = (function () {
           '<div class="flex flex-wrap gap-1.5 pt-2 border-t border-rose-50">' +
             '<button type="button" onclick="window.KsiMatches.sendInterest(\'' + esc(m.id) + '\')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-rose-50 text-[#E11D48] hover:bg-rose-100">Connect</button>' +
             '<button type="button" onclick="window.KsiFamilyTree.openForMember(\'' + esc(m.id) + '\')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-amber-50 text-amber-900 hover:bg-amber-100">Tree</button>' +
+            ((isOwner && !isAdmin) ? '<button type="button" onclick="window.KsiDirectory.openMemberForm(\'' + esc(m.id) + '\')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200">Edit</button>' : '') +
             (isAdmin
               ? '<button type="button" onclick="window.KsiDirectory.openMemberForm(\'' + esc(m.id) + '\')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200">Edit</button>' +
                 '<button type="button" onclick="window.KsiDirectory.toggleHide(\'' + esc(m.id) + '\')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200">' + (m.status === 'Hidden' ? 'Unhide' : 'Hide') + '</button>' +
@@ -184,8 +190,12 @@ window.KsiDirectory = (function () {
     var m = st.members.find(function (x) { return x.id === id; });
     if (!m) return;
     var esc = window.KsiToast.escapeHtml;
+    var photoHtml = m.photo
+      ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" class="w-14 h-14 rounded-2xl object-cover border border-rose-200 shrink-0" />'
+      : '';
     var html = '<div class="flex items-center justify-between mb-4">' +
-      '<div><h3 class="text-lg font-extrabold text-[#881337]">' + esc(m.name) + '</h3><p class="text-xs font-semibold text-slate-500">' + esc(m.id) + ' • ' + esc(m.status) + '</p></div>' +
+      '<div class="flex items-center gap-3">' + photoHtml +
+      '<div><h3 class="text-lg font-extrabold text-[#881337]">' + esc(m.name) + '</h3><p class="text-xs font-semibold text-slate-500">' + esc(m.id) + ' • ' + esc(m.status) + '</p></div></div>' +
       '<button type="button" onclick="window.KsiToast.closeModal()" class="text-2xl text-slate-400">&times;</button>' +
       '</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-rose-50/50 p-4 rounded-2xl border border-rose-100">' +
@@ -209,11 +219,20 @@ window.KsiDirectory = (function () {
     var st = window.KsiStore.get();
     var esc = window.KsiToast.escapeHtml;
     var m = memberId ? st.members.find(function (x) { return x.id === memberId; }) : null;
+    var uploadedPhoto = m ? (m.photo || '') : '';
+    var previewHtml = uploadedPhoto
+      ? '<img id="dm-photo-preview" src="' + uploadedPhoto + '" alt="Photo" class="w-12 h-12 rounded-xl object-cover border border-rose-200" />'
+      : '<div id="dm-photo-preview" class="w-12 h-12 rounded-xl bg-rose-100 text-[#881337] text-[10px] font-bold flex items-center justify-center">Photo</div>';
+
     var html = '<div class="flex items-center justify-between mb-4">' +
       '<h3 class="text-lg font-bold text-slate-900">' + (m ? 'Edit Member (' + esc(m.id) + ')' : 'Add New Member') + '</h3>' +
       '<button type="button" onclick="window.KsiToast.closeModal()" class="text-2xl text-slate-400">&times;</button>' +
       '</div>' +
       '<form id="dir-member-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">' +
+        '<div class="sm:col-span-2 flex items-center gap-3 p-2.5 rounded-xl bg-rose-50/60 border border-rose-100">' +
+          previewHtml +
+          '<div class="flex-1"><label class="block text-xs font-semibold mb-1">Profile Photo</label><input id="dm-photo" type="file" accept="image/*" class="w-full text-xs" /></div>' +
+        '</div>' +
         '<input id="dm-name" required placeholder="Full Name *" value="' + esc(m ? m.name : '') + '" class="px-3 py-2 rounded-xl border border-slate-300" />' +
         '<input id="dm-mobile" required maxlength="10" placeholder="10-digit Mobile *" value="' + esc(m ? m.mobile : '') + '" class="px-3 py-2 rounded-xl border border-slate-300" />' +
         '<select id="dm-gender" class="px-3 py-2 rounded-xl border border-slate-300"><option>Male</option><option>Female</option></select>' +
@@ -236,6 +255,17 @@ window.KsiDirectory = (function () {
       document.getElementById('dm-gender').value = m.gender || 'Male';
       document.getElementById('dm-ms').value = m.maritalStatus || 'Unmarried';
     }
+    document.getElementById('dm-photo').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        uploadedPhoto = ev.target.result;
+        var prev = document.getElementById('dm-photo-preview');
+        if (prev) prev.outerHTML = '<img id="dm-photo-preview" src="' + uploadedPhoto + '" alt="Photo" class="w-12 h-12 rounded-xl object-cover border border-rose-200" />';
+      };
+      reader.readAsDataURL(file);
+    });
     document.getElementById('dm-pin').addEventListener('blur', async function () {
       var res = await window.KsiLocation.lookupPin(this.value);
       if (res) {
@@ -262,7 +292,8 @@ window.KsiDirectory = (function () {
         education: document.getElementById('dm-edu').value.trim(),
         profession: document.getElementById('dm-prof').value.trim(),
         gotra: document.getElementById('dm-gotra').value.trim(),
-        maritalStatus: document.getElementById('dm-ms').value
+        maritalStatus: document.getElementById('dm-ms').value,
+        photo: uploadedPhoto
       };
       if (m) {
         Object.assign(m, payload);
@@ -270,7 +301,7 @@ window.KsiDirectory = (function () {
       } else {
         var newId = window.KsiStore.nextKsiId();
         st.members.unshift(Object.assign({
-          id: newId, photo: '', status: 'Verified', role: 'Free',
+          id: newId, status: 'Verified', role: 'Free',
           createdAt: new Date().toISOString(), popular: 1, bio: '', blurPhoto: false
         }, payload));
         window.KsiStore.addLog('ADD_MEMBER', 'Added ' + newId + ' (' + payload.name + ')');
