@@ -6,7 +6,7 @@ window.KSI_LANG_EN = {
   lang_en: "English",
   lang_hi: "हिन्दी (Hindi)",
   continue_btn: "Continue",
-  messaging_bar: "Messaging: Premium Only (₹199/Monthly)",
+  messaging_bar: "Messaging: Premium Only (₹99/Monthly)",
   admin_contact_label: "Admin Contact",
   role_free: "Free Member",
   role_premium: "Premium",
@@ -23,7 +23,7 @@ window.KSI_LANG_EN = {
   nav_extras: "Community Hub",
 
   // Home
-  hero_title: "Uniting Kori Samaj Across India",
+  hero_title: "Kori Samaj Across India",
   hero_sub: "Verified Directory, Matrimonial Biodata, Family Tree & Regional Leadership",
   search_by_pin_state: "Search Members by PIN Code or Location",
   pin_placeholder: "Enter 6-digit PIN (e.g. 284001)",
