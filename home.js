@@ -1,7 +1,7 @@
 window.KsiHome = (function () {
   var filters = { pin: '', state: '', district: '', city: '', tahsil: '', gram: '' };
 
-  function render() {
+  async function render() {
     var el = document.getElementById('tab-home');
     if (!el) return;
     var st = window.KsiStore.get();
@@ -11,7 +11,9 @@ window.KsiHome = (function () {
     var isFree = window.KsiAuth.isFreeMember();
     var suvichar = window.KsiSync.getDailySuvichar();
     var suvicharText = st.lang === 'hi' ? suvichar.hi : suvichar.en;
-
+         if (window.KsiLocation && window.KsiLocation.loadPinData) {
+           await window.KsiLocation.loadPinData();
+         }
     var states = window.KsiLocation.getStates();
     var districts = filters.state ? window.KsiLocation.getDistricts(filters.state) : [];
     var cities = (filters.state && filters.district) ? window.KsiLocation.getCities(filters.state, filters.district) : [];
@@ -211,7 +213,9 @@ window.KsiHome = (function () {
       pinBtn.addEventListener('click', async function () {
         var pin = (pinInput.value || '').trim();
         filters.pin = pin;
-        var res = await window.KsiLocation.lookupPin(pin);
+      
+        if (window.KsiLocation.loadPinData) await window.KsiLocation.loadPinData();
+           var res = await window.KsiLocation.lookupPin(pin);
         if (res) {
           filters.state = res.state;
           filters.district = res.district;
