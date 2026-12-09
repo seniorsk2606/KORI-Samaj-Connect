@@ -10,46 +10,6 @@ window.KsiMatches = (function () {
     return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
   }
 
-  // Photo ko full screen me kholne ke liye - blur wali photo nahi khulegi
-  function openPhotoViewer(src, isBlurred) {
-    if (!src) return;
-    if (isBlurred) {
-      window.KsiToast.show('Photo private hai. Interest bhejne ke baad dikhegi.', 'info');
-      return;
-    }
-    var viewer = document.getElementById('ksi-photo-viewer');
-    if (!viewer) {
-      viewer = document.createElement('div');
-      viewer.id = 'ksi-photo-viewer';
-      viewer.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px';
-      viewer.innerHTML = '<img id="ksi-photo-viewer-img" src="" style="max-width:92vw;max-height:82vh;border-radius:14px;object-fit:contain" />' +
-        '<div style="color:#fff;font-size:13px">Band karne ke liye kahin bhi click karein</div>' +
-        '<div style="position:absolute;top:14px;right:18px;color:#fff;font-size:28px">✕</div>';
-      viewer.addEventListener('click', function () { viewer.style.display = 'none'; });
-      document.body.appendChild(viewer);
-    }
-    document.getElementById('ksi-photo-viewer-img').src = src;
-    viewer.style.display = 'flex';
-  }
-
-  // Photo ko 800px tak compress karo taaki save hone me problem na ho
-  function compressPhoto(dataUrl, cb) {
-    var img = new Image();
-    img.onload = function () {
-      try {
-        var canvas = document.createElement('canvas');
-        var max = 800;
-        var scale = Math.min(1, max / Math.max(img.width, img.height));
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        cb(canvas.toDataURL('image/jpeg', 0.82));
-      } catch (e) { cb(dataUrl); }
-    };
-    img.onerror = function () { cb(dataUrl); };
-    img.src = dataUrl;
-  }
-
   function render() {
     var el = document.getElementById('tab-matches');
     if (!el) return;
@@ -90,12 +50,9 @@ window.KsiMatches = (function () {
         var isOwner = m.id === st.currentUserId;
         var shouldBlur = m.blurPhoto && !accepted && !isAdmin && !isOwner;
         var initials = m.name.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
-
-        // CORRECTION 1: Card me DP bada - w-24 h-24 (96px), click karke full photo
-        var safePhoto = (m.photo || '').replace(/'/g, '');
         var avatarHtml = m.photo
-          ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" onclick="window.KsiMatches.openPhotoViewer(\'' + safePhoto + '\', ' + (shouldBlur ? 'true' : 'false') + ')" title="Photo bada dekhne ke liye click karein" class="w-24 h-24 rounded-2xl object-cover border border-rose-100 cursor-zoom-in ' + (shouldBlur ? 'ksi-blur-photo' : '') + '" />'
-          : '<div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#881337] to-[#E11D48] text-white font-bold text-xl flex items-center justify-center shrink-0">' + esc(initials) + '</div>';
+          ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" class="w-16 h-16 rounded-2xl object-cover border border-rose-100 ' + (shouldBlur ? 'ksi-blur-photo' : '') + '" />'
+          : '<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#881337] to-[#E11D48] text-white font-bold text-lg flex items-center justify-center shrink-0">' + esc(initials) + '</div>';
 
         // STRICT: Admin does NOT see Premium badge on members
         var memberBadge = (!isAdmin && m.role === 'Premium')
@@ -246,10 +203,9 @@ window.KsiMatches = (function () {
     if (!me) return;
     var uploadedPhoto = me.photo || '';
 
-    // CORRECTION 2: Edit me preview bada - w-28 h-28 (112px) round DP
     var previewHtml = uploadedPhoto
-      ? '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" onclick="window.KsiMatches.openPhotoViewer(\'' + uploadedPhoto.replace(/'/g, '') + '\', false)" title="Bada dekhne ke liye click karein" class="w-28 h-28 rounded-full object-cover border-[3px] border-rose-200 cursor-zoom-in shrink-0" />'
-      : '<div id="bd-photo-preview" class="w-28 h-28 rounded-full bg-rose-100 text-[#881337] font-bold flex items-center justify-center text-xs shrink-0">No Photo</div>';
+      ? '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" class="w-16 h-16 rounded-2xl object-cover border border-rose-200" />'
+      : '<div id="bd-photo-preview" class="w-16 h-16 rounded-2xl bg-rose-100 text-[#881337] font-bold flex items-center justify-center text-xs">No Photo</div>';
 
     var html = '<div class="flex items-center justify-between mb-4">' +
       '<h3 class="text-lg font-bold text-slate-900">Edit Biodata & Profile (' + esc(me.id) + ')</h3>' +
@@ -261,7 +217,6 @@ window.KsiMatches = (function () {
           '<div class="flex-1">' +
             '<label class="block text-xs font-semibold mb-1">Upload Profile Photo</label>' +
             '<input id="bd-photo" type="file" accept="image/*" class="w-full text-xs" />' +
-            '<p class="text-[11px] text-slate-500 mt-1">Clear face photo chunein. Photo par click karke bada dekh sakte hain.</p>' +
           '</div>' +
           (uploadedPhoto ? '<button type="button" id="bd-photo-remove" class="text-xs text-rose-700 font-semibold px-2 py-1 rounded-lg bg-white border border-rose-200">Remove</button>' : '') +
         '</div>' +
@@ -290,12 +245,9 @@ window.KsiMatches = (function () {
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function (ev) {
-        // CORRECTION 3: Badi photo ko compress karke save karo
-        compressPhoto(ev.target.result, function (compressed) {
-          uploadedPhoto = compressed;
-          var prev = document.getElementById('bd-photo-preview');
-          if (prev) prev.outerHTML = '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" onclick="window.KsiMatches.openPhotoViewer(\'' + uploadedPhoto.replace(/'/g, '') + '\', false)" title="Bada dekhne ke liye click karein" class="w-28 h-28 rounded-full object-cover border-[3px] border-rose-200 cursor-zoom-in shrink-0" />';
-        });
+        uploadedPhoto = ev.target.result;
+        var prev = document.getElementById('bd-photo-preview');
+        if (prev) prev.outerHTML = '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" class="w-16 h-16 rounded-2xl object-cover border border-rose-200" />';
       };
       reader.readAsDataURL(file);
     });
@@ -304,7 +256,7 @@ window.KsiMatches = (function () {
       remBtn.addEventListener('click', function () {
         uploadedPhoto = '';
         var prev = document.getElementById('bd-photo-preview');
-        if (prev) prev.outerHTML = '<div id="bd-photo-preview" class="w-28 h-28 rounded-full bg-rose-100 text-[#881337] font-bold flex items-center justify-center text-xs shrink-0">No Photo</div>';
+        if (prev) prev.outerHTML = '<div id="bd-photo-preview" class="w-16 h-16 rounded-2xl bg-rose-100 text-[#881337] font-bold flex items-center justify-center text-xs">No Photo</div>';
       });
     }
     document.getElementById('ksi-biodata-form').addEventListener('submit', function (e) {
@@ -334,7 +286,6 @@ window.KsiMatches = (function () {
     render: render,
     sendInterest: sendInterest,
     openBiodataModal: openBiodataModal,
-    openPhotoViewer: openPhotoViewer,
     toggleHide: toggleHide,
     deleteProfile: deleteProfile
   };
