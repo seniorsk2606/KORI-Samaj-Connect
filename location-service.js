@@ -1,64 +1,145 @@
+// location.js - Kori Samaj India
+// Data Source: pincode_IN.json
+// Format: State -> District -> City/Village -> Pincode
+// Example: "Andaman And Nicobar islands" -> "Nicobar" -> "Campbelbay" : 744302
+
 window.KsiLocation = (function () {
-  function getAll() {
-    var st = window.KsiStore.get();
-    return (st && st.locations) ? st.locations : [];
-  }
+  var PIN_TREE = null;
+  var PIN_REVERSE = {};
+  var isLoaded = false;
+  var loadPromise = null;
 
-  function uniqueValues(list, key, filters) {
-    var seen = {};
-    var out = [];
-    list.forEach(function (row) {
-      var match = true;
-      Object.keys(filters || {}).forEach(function (fk) {
-        if (filters[fk] && row[fk] !== filters[fk]) match = false;
+  // File ko ek hi baar load karo
+  function loadPinData() {
+    if (isLoaded) return Promise.resolve(PIN_TREE);
+    if (loadPromise) return loadPromise;
+
+    loadPromise = fetch('pincode_IN.json')
+      .then(function (res) {
+        if (!res.ok) throw new Error('pincode_IN.json not found');
+        return res.json();
+      })
+      .then(function (json) {
+        PIN_TREE = json || {};
+
+        // Reverse index - Pincode se State/District/City dhoondhne ke liye
+        // Ek pincode par kai gaon ho sakte hain, jaise 744303 par Champin, Chowra, Nancowrie
+        Object.keys(PIN_TREE).forEach(function (state) {
+          var districts = PIN_TREE[state] || {};
+          Object.keys(districts).forEach(function (district) {
+            var places = districts[district] || {};
+            Object.keys(places).forEach(function (place) {
+              var pin = String(places[place]);
+              if (!PIN_REVERSE[pin]) PIN_REVERSE[pin] = [];
+              PIN_REVERSE[pin].push({
+                pin: pin,
+                state: state,
+                district: district,
+                city: place,
+                tahsil: district,
+                gram: place
+              });
+            });
+          });
+        });
+
+        isLoaded = true;
+        return PIN_TREE;
+      })
+      .catch(function (e) {
+        console.log('pincode_IN.json load nahi hua', e);
+        PIN_TREE = {};
+        isLoaded = true;
+        return PIN_TREE;
       });
-      if (match && row[key] && !seen[row[key]]) {
-        seen[row[key]] = true;
-        out.push(row[key]);
-      }
-    });
-    return out.sort();
+
+    return loadPromise;
   }
 
-  function getStates() { return uniqueValues(getAll(), 'state', {}); }
-  function getDistricts(state) { return uniqueValues(getAll(), 'district', { state: state }); }
-  function getCities(state, district) { return uniqueValues(getAll(), 'city', { state: state, district: district }); }
-  function getTahsils(state, district, city) { return uniqueValues(getAll(), 'tahsil', { state: state, district: district, city: city }); }
-  function getGrams(state, district, city, tahsil) { return uniqueValues(getAll(), 'gram', { state: state, district: district, city: city, tahsil: tahsil }); }
+  function getAll() {
+    return PIN_TREE || {};
+  }
 
+  // State list
+  function getStates() {
+    if (!PIN_TREE) return [];
+    return Object.keys(PIN_TREE).sort();
+  }
+
+  // District list - State ke andar
+  function getDistricts(state) {
+    if (!PIN_TREE || !PIN_TREE[state]) return [];
+    return Object.keys(PIN_TREE[state]).sort();
+  }
+
+  // City list - District ke andar
+  function getCities(state, district) {
+    if (!PIN_TREE || !PIN_TREE[state] || !PIN_TREE[state][district]) return [];
+    return Object.keys(PIN_TREE[state][district]).sort();
+  }
+
+  // Tahsil - is file me alag Tahsil nahi hai, District hi Tahsil hai
+  function getTahsils(state, district, city) {
+    if (!state || !district) return [];
+    return [district];
+  }
+
+  // Gram / Locality - is file me City hi Gram hai
+  function getGrams(state, district, city, tahsil) {
+    return getCities(state, district);
+  }
+
+  // State + District + City select karne par Pincode nikalo
+  function getPin(state, district, place) {
+    if (!PIN_TREE || !PIN_TREE[state] || !PIN_TREE[state][district]) return '';
+    return String(PIN_TREE[state][district][place] || '');
+  }
+
+  // Pincode daalo -> State / District / City / Gram auto-fill
   async function lookupPin(pin) {
+    if (!isLoaded) await loadPinData();
     var clean = String(pin || '').replace(/\D/g, '').slice(0, 6);
     if (clean.length !== 6) return null;
-
-    var list = getAll();
-    var cached = list.find(function (r) { return r.pin === clean; });
-    if (cached) return cached;
-
-    try {
-      var res = await fetch('https://api.postalpincode.in/pincode/' + clean);
-      if (res.ok) {
-        var data = await res.json();
-        if (Array.isArray(data) && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice.length > 0) {
-          var po = data[0].PostOffice[0];
-          var entry = {
-            pin: clean,
-            state: po.State || '',
-            district: po.District || '',
-            city: po.Region || po.Division || po.District || '',
-            tahsil: po.Block || po.Taluk || po.District || '',
-            gram: po.Name || ''
-          };
-          var st = window.KsiStore.get();
-          st.locations.push(entry);
-          window.KsiStore.persist();
-          return entry;
-        }
-      }
-    } catch (e) {
-      // Offline or blocked — fall back gracefully
-    }
-    return null;
+    var list = PIN_REVERSE[clean];
+    if (!list || !list.length) return null;
+    return list[0];
   }
+
+  // Ek pincode par saare gaon chahiye hon to - jaise 744303
+  function lookupPinAll(pin) {
+    var clean = String(pin || '').replace(/\D/g, '').slice(0, 6);
+    return PIN_REVERSE[clean] || [];
+  }
+
+  // Naam se search - jaise "Jhansi" likha to uske saare pincode
+  async function searchByPlaceName(placeName) {
+    if (!isLoaded) await loadPinData();
+    var q = String(placeName || '').trim().toLowerCase();
+    if (q.length < 3) return [];
+    var out = [];
+    Object.keys(PIN_TREE).forEach(function (state) {
+      var districts = PIN_TREE[state] || {};
+      Object.keys(districts).forEach(function (district) {
+        var places = districts[district] || {};
+        Object.keys(places).forEach(function (place) {
+          if (place.toLowerCase().indexOf(q) !== -1) {
+            out.push({
+              pin: String(places[place]),
+              state: state,
+              district: district,
+              city: place,
+              tahsil: district,
+              gram: place
+            });
+          }
+        });
+      });
+    });
+    return out.slice(0, 50);
+  }
+
+  // File load hote hi auto-load kar do, taaki dropdown turant chale
+  loadPinData();
 
   return {
     getAll: getAll,
@@ -67,6 +148,10 @@ window.KsiLocation = (function () {
     getCities: getCities,
     getTahsils: getTahsils,
     getGrams: getGrams,
-    lookupPin: lookupPin
+    getPin: getPin,
+    lookupPin: lookupPin,
+    lookupPinAll: lookupPinAll,
+    searchByPlaceName: searchByPlaceName,
+    loadPinData: loadPinData
   };
 })();
