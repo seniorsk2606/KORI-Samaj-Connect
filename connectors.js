@@ -1,4 +1,6 @@
 window.KsiConnectors = (function () {
+  var pendingVcf = null; // { fileName, contacts: [...] }
+
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
@@ -19,46 +21,107 @@ window.KsiConnectors = (function () {
     ta.remove();
   }
 
-  function importVcfText(text) {
-    var st = window.KsiStore.get();
+  function parseVcfText(text) {
     var blocks = String(text || '').split(/BEGIN:VCARD/i).slice(1);
-    var added = 0;
-    var plus2 = new Date(Date.now() + 2 * 60 * 60 * 1000);
-    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-    var sched = pad(plus2.getHours()) + ':' + pad(plus2.getMinutes()) + ' (' + plus2.toISOString().slice(0, 10) + ')';
-
+    var parsed = [];
     blocks.forEach(function (blk) {
       var fnMatch = /^FN[^:]*:(.+)$/im.exec(blk);
       var nMatch = /^N[^:]*:([^;\r\n]*);([^;\r\n]*)/im.exec(blk);
       var telMatch = /^TEL[^:]*:(.+)$/im.exec(blk);
-      var adrMatch = /^ADR[^:]*:([^;\r\n]*;){3}([^;\r\n]*)/im.exec(blk);
+      var adrMatch = /^ADR[^:]*:([^;\r\n]*);([^;\r\n]*);([^;\r\n]*);([^;\r\n]*);([^;\r\n]*);([^;\r\n]*)/im.exec(blk);
+      var orgMatch = /^(?:ORG|TITLE)[^:]*:(.+)$/im.exec(blk);
+      var bdayMatch = /^BDAY[^:]*:(\d{4}-\d{2}-\d{2})/im.exec(blk);
 
       var name = fnMatch ? fnMatch[1].trim() : (nMatch ? (nMatch[2] + ' ' + nMatch[1]).trim() : '');
       var mob = telMatch ? telMatch[1].replace(/\D/g, '').slice(-10) : '';
-      var city = (adrMatch && adrMatch[2]) ? adrMatch[2].trim() : '';
+      var city = (adrMatch && adrMatch[4]) ? adrMatch[4].trim() : '';
+      var state = (adrMatch && adrMatch[5]) ? adrMatch[5].trim() : 'Uttar Pradesh';
+      var pin = (adrMatch && adrMatch[6]) ? adrMatch[6].replace(/\D/g, '').slice(0, 6) : '';
+      var prof = orgMatch ? orgMatch[1].replace(/;/g, ' ').trim() : '';
+      var dob = bdayMatch ? bdayMatch[1] : '1995-01-01';
 
       if (name && mob.length === 10) {
-        var newId = window.KsiStore.nextKsiId();
-        st.members.unshift({
-          id: newId, name: name, mobile: mob, gender: 'Male', dob: '1995-01-01',
-          state: 'Uttar Pradesh', district: city, city: city, tahsil: city, gram: '', pin: '',
-          education: '', profession: '', gotra: '', maritalStatus: 'Unmarried',
-          photo: '', status: 'Verified', role: 'Free', createdAt: new Date().toISOString(),
-          popular: 1, bio: '', blurPhoto: false
-        });
-        st.welcomeQueue.unshift({ id: newId, name: name, mobile: mob, scheduledFor: sched, status: 'Scheduled (+2 Hr)' });
-        added++;
+        parsed.push({ name: name, mobile: mob, city: city, state: state, pin: pin, profession: prof, dob: dob });
       }
     });
+    return parsed;
+  }
 
-    if (added > 0) {
-      window.KsiStore.addLog('IMPORT_VCF', 'Imported ' + added + ' contacts from .VCF & queued +2 Hr welcome');
-      window.KsiStore.persist();
-      window.KsiToast.show('Imported ' + added + ' contacts from .VCF', 'success');
-      render();
-    } else {
-      window.KsiToast.show('No valid contacts (Name + 10-digit mobile) found in .VCF file', 'error');
+  function confirmVcfUpload() {
+    if (!pendingVcf || !pendingVcf.contacts.length) return;
+    var st = window.KsiStore.get();
+    var plus2 = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var sched = pad(plus2.getHours()) + ':' + pad(plus2.getMinutes()) + ' (' + plus2.toISOString().slice(0, 10) + ')';
+    var added = 0;
+
+    pendingVcf.contacts.forEach(function (c) {
+      var newId = window.KsiStore.nextKsiId();
+      st.members.unshift({
+        id: newId, name: c.name, mobile: c.mobile, gender: 'Male', dob: c.dob || '1995-01-01',
+        state: c.state || 'Uttar Pradesh', district: c.city || '', city: c.city || '', tahsil: c.city || '', gram: '', pin: c.pin || '',
+        education: '', profession: c.profession || '', gotra: '', maritalStatus: 'Unmarried',
+        photo: '', status: 'Details Pending', biodataVerified: false, role: 'Free',
+        createdAt: new Date().toISOString(), popular: 1, bio: '', blurPhoto: false
+      });
+      st.welcomeQueue.unshift({
+        id: newId, name: c.name, mobile: c.mobile, scheduledFor: sched,
+        status: st.welcomeQueuePaused ? 'Paused' : 'Scheduled (+2 Hr)', paused: !!st.welcomeQueuePaused
+      });
+      added++;
+    });
+
+    window.KsiStore.addLog('IMPORT_VCF', 'Uploaded ' + added + ' contacts from ' + pendingVcf.fileName + ' (Directory added, Biodata pending WhatsApp OTP)');
+    pendingVcf = null;
+    window.KsiStore.persist();
+    window.KsiToast.show('Uploaded ' + added + ' contacts to Directory & +2 Hr Welcome Queue', 'success');
+    render();
+  }
+
+  function cancelVcfUpload() {
+    pendingVcf = null;
+    render();
+  }
+
+  function togglePauseAll() {
+    var st = window.KsiStore.get();
+    st.welcomeQueuePaused = !st.welcomeQueuePaused;
+    (st.welcomeQueue || []).forEach(function (q) {
+      q.paused = st.welcomeQueuePaused;
+      q.status = q.paused ? 'Paused' : 'Scheduled (+2 Hr)';
+    });
+    window.KsiStore.addLog('WELCOME_QUEUE_ALL', (st.welcomeQueuePaused ? 'Paused' : 'Resumed') + ' all WhatsApp welcome messages');
+    window.KsiStore.persist();
+    window.KsiToast.show(st.welcomeQueuePaused ? 'All WhatsApp welcome messages paused' : 'All WhatsApp welcome messages resumed', 'info');
+    render();
+  }
+
+  function togglePauseItem(memberId) {
+    var st = window.KsiStore.get();
+    var q = (st.welcomeQueue || []).find(function (x) { return x.id === memberId; });
+    if (!q) return;
+    q.paused = !q.paused;
+    q.status = q.paused ? 'Paused' : 'Scheduled (+2 Hr)';
+    window.KsiStore.addLog('WELCOME_QUEUE_ITEM', (q.paused ? 'Paused' : 'Resumed') + ' welcome message for ' + q.id);
+    window.KsiStore.persist();
+    render();
+  }
+
+  function removeQueueItem(memberId) {
+    var st = window.KsiStore.get();
+    var target = (st.welcomeQueue || []).find(function (x) { return x.id === memberId; });
+    st.welcomeQueue = (st.welcomeQueue || []).filter(function (x) { return x.id !== memberId; });
+    // Also remove from directory if it was an unverified/wrongly imported contact
+    var m = (st.members || []).find(function (x) { return x.id === memberId; });
+    if (m && m.biodataVerified === false) {
+      st.members = st.members.filter(function (x) { return x.id !== memberId; });
     }
+    if (target) {
+      window.KsiStore.addLog('REMOVE_QUEUE_CONTACT', 'Removed wrongly added contact ' + target.name + ' (' + memberId + ')');
+    }
+    window.KsiStore.persist();
+    window.KsiToast.show('Removed ' + (target ? target.name : memberId), 'info');
+    render();
   }
 
   function render() {
@@ -67,6 +130,7 @@ window.KsiConnectors = (function () {
     var st = window.KsiStore.get();
     var t = window.KsiAuth.t;
     var esc = window.KsiToast.escapeHtml;
+    var allPaused = !!st.welcomeQueuePaused;
 
     var cardsHtml = st.connectors.map(function (c) {
       var badge = c.platform === 'WhatsApp' ? 'bg-emerald-100 text-emerald-800' : (c.platform === 'Facebook' ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800');
@@ -87,12 +151,31 @@ window.KsiConnectors = (function () {
       '</div>';
     }).join('');
 
+    var vcfPreviewHtml = pendingVcf
+      ? '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+          '<span>📄 <strong>' + esc(pendingVcf.fileName) + '</strong> — ' + pendingVcf.contacts.length + ' contacts ready</span>' +
+          '<div class="flex gap-2">' +
+            '<button type="button" onclick="window.KsiConnectors.confirmVcfUpload()" class="ksi-btn-success px-3.5 py-1.5 text-xs">⬆ Upload & Import Contacts</button>' +
+            '<button type="button" onclick="window.KsiConnectors.cancelVcfUpload()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">Cancel</button>' +
+          '</div>' +
+        '</div>'
+      : '';
+
     var queueHtml = st.welcomeQueue.length === 0
       ? '<p class="text-xs text-slate-400">No pending +2 Hr welcome messages in queue.</p>'
-      : '<div class="space-y-2">' + st.welcomeQueue.map(function (q) {
-        return '<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-between text-xs">' +
-          '<span><strong>' + esc(q.name) + '</strong> (' + esc(q.id) + ')</span>' +
-          '<span class="text-emerald-800 font-semibold">Scheduled: ' + esc(q.scheduledFor) + '</span>' +
+      : '<div class="space-y-2 max-h-96 overflow-y-auto pr-1">' + st.welcomeQueue.map(function (q) {
+        var isPaused = !!q.paused;
+        var rowCls = isPaused ? 'bg-amber-50/70 border-amber-200' : 'bg-emerald-50 border-emerald-100';
+        var statusTxt = isPaused ? 'Paused' : ('Scheduled: ' + q.scheduledFor);
+        return '<div class="p-2.5 rounded-xl border ' + rowCls + ' flex flex-wrap items-center justify-between gap-2 text-xs">' +
+          '<div class="min-w-0">' +
+            '<span class="font-bold text-slate-900">' + esc(q.name) + '</span> <span class="text-slate-500">(' + esc(q.id) + ')</span>' +
+            '<span class="ml-2 font-semibold ' + (isPaused ? 'text-amber-800' : 'text-emerald-800') + '">' + esc(statusTxt) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" onclick="window.KsiConnectors.togglePauseItem(\'' + esc(q.id) + '\')" class="px-2.5 py-1 rounded-lg font-semibold ' + (isPaused ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900') + '">' + (isPaused ? 'Resume' : 'Pause') + '</button>' +
+            '<button type="button" onclick="window.KsiConnectors.removeQueueItem(\'' + esc(q.id) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-[#E11D48] font-semibold hover:bg-rose-200">Remove</button>' +
+          '</div>' +
         '</div>';
       }).join('') + '</div>';
 
@@ -123,14 +206,22 @@ window.KsiConnectors = (function () {
             '<textarea id="cn-bulk-text" rows="4" placeholder="Paste one per line: Name, 10-digit Mobile, City&#10;Ramesh Kori, 9826109901, Jhansi&#10;Anita Kori, 9826109902, Bhopal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono"></textarea>' +
             '<div class="flex flex-wrap items-center gap-2.5">' +
               '<button type="submit" class="ksi-btn-success px-4 py-2 text-sm">Bulk Import & Queue +2 Hr Welcome</button>' +
-              '<label class="ksi-btn-primary px-4 py-2 text-sm cursor-pointer inline-flex items-center gap-1.5">📁 Import .VCF<input id="cn-import-vcf" type="file" accept=".vcf,.vcard,text/vcard" class="hidden" /></label>' +
+              '<label class="ksi-btn-primary px-4 py-2 text-sm cursor-pointer inline-flex items-center gap-1.5">📁 Select .VCF<input id="cn-import-vcf" type="file" accept=".vcf,.vcard,text/vcard" class="hidden" /></label>' +
             '</div>' +
+            vcfPreviewHtml +
           '</form>' +
         '</div>' +
       '</div>' +
 
       '<div class="ksi-card p-5">' +
-        '<h3 class="text-base font-bold text-[#881337] mb-2">⏱️ ' + esc(t('connectors_welcome_q')) + '</h3>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+          '<h3 class="text-base font-bold text-[#881337]">⏱️ ' + esc(t('connectors_welcome_q')) + ' (' + st.welcomeQueue.length + ')</h3>' +
+          (st.welcomeQueue.length > 0
+            ? '<button type="button" onclick="window.KsiConnectors.togglePauseAll()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ' + (allPaused ? 'ksi-btn-success' : 'bg-amber-400 text-slate-900 hover:bg-amber-500') + '">' +
+                (allPaused ? '▶️ Resume All Welcome' : '⏸️ Pause All Welcome') +
+              '</button>'
+            : '') +
+        '</div>' +
         queueHtml +
       '</div>' +
 
@@ -145,7 +236,15 @@ window.KsiConnectors = (function () {
         var file = e.target.files[0];
         if (!file) return;
         var reader = new FileReader();
-        reader.onload = function (ev) { importVcfText(ev.target.result); };
+        reader.onload = function (ev) {
+          var contacts = parseVcfText(ev.target.result);
+          if (contacts.length === 0) {
+            window.KsiToast.show('No valid contacts (Name + 10-digit mobile) found in .VCF', 'error');
+            return;
+          }
+          pendingVcf = { fileName: file.name, contacts: contacts };
+          render();
+        };
         reader.readAsText(file);
       });
     }
@@ -188,10 +287,13 @@ window.KsiConnectors = (function () {
             id: newId, name: name, mobile: mob, gender: 'Male', dob: '1995-01-01',
             state: 'Uttar Pradesh', district: city, city: city, tahsil: city, gram: '', pin: '',
             education: '', profession: '', gotra: '', maritalStatus: 'Unmarried',
-            photo: '', status: 'Verified', role: 'Free', createdAt: new Date().toISOString(),
-            popular: 1, bio: '', blurPhoto: false
+            photo: '', status: 'Details Pending', biodataVerified: false, role: 'Free',
+            createdAt: new Date().toISOString(), popular: 1, bio: '', blurPhoto: false
           });
-          st.welcomeQueue.unshift({ id: newId, name: name, mobile: mob, scheduledFor: sched, status: 'Scheduled (+2 Hr)' });
+          st.welcomeQueue.unshift({
+            id: newId, name: name, mobile: mob, scheduledFor: sched,
+            status: st.welcomeQueuePaused ? 'Paused' : 'Scheduled (+2 Hr)', paused: !!st.welcomeQueuePaused
+          });
           added++;
         }
       });
@@ -220,5 +322,14 @@ window.KsiConnectors = (function () {
     });
   }
 
-  return { render: render, syncConnector: syncConnector, copyText: copyText };
+  return {
+    render: render,
+    syncConnector: syncConnector,
+    copyText: copyText,
+    confirmVcfUpload: confirmVcfUpload,
+    cancelVcfUpload: cancelVcfUpload,
+    togglePauseAll: togglePauseAll,
+    togglePauseItem: togglePauseItem,
+    removeQueueItem: removeQueueItem
+  };
 })();

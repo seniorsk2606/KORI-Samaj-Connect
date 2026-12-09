@@ -15,17 +15,73 @@ window.KsiAuth = (function () {
     }
   }
 
+  // 30-day rule: starting from payment date, expires on the very next day at 12:00 AM (00:00:00)
+  function compute30DayExpiry(paymentDateInput) {
+    var base = paymentDateInput ? new Date(paymentDateInput) : new Date();
+    if (isNaN(base.getTime())) base = new Date();
+    // Day 0 = payment date; 30 active days -> expires at 12:00 AM on Day 31
+    var exp = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 31, 0, 0, 0, 0);
+    return exp;
+  }
+
+  function formatExpiryDisplay(expDate) {
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return expDate.getFullYear() + '-' + pad(expDate.getMonth() + 1) + '-' + pad(expDate.getDate()) + ' 12:00 AM';
+  }
+
+  function checkRenewalReminders(st, expMs) {
+    if (!st || st.currentRole !== 'Premium' || !expMs) return;
+    var msRemaining = expMs - Date.now();
+    if (msRemaining <= 0) return;
+    var daysLeft = Math.ceil(msRemaining / 86400000); // 3 = 3rd last day, 2 = 2nd last day, 1 = last day
+    if (daysLeft < 1 || daysLeft > 3) return;
+
+    if (!Array.isArray(st.renewalNotifications)) st.renewalNotifications = [];
+    var currentMember = (st.members || []).find(function (m) { return m.id === st.currentUserId; }) || { id: st.currentUserId, name: 'Member', mobile: '' };
+    var key = currentMember.id + '|' + daysLeft + '|' + new Date(expMs).toISOString().slice(0, 10);
+    var alreadySent = st.renewalNotifications.some(function (r) { return r.key === key; });
+    if (alreadySent) return;
+
+    var dayLabel = daysLeft === 3 ? '3rd Last Day' : (daysLeft === 2 ? '2nd Last Day' : 'Last Day');
+    var msg = 'WhatsApp Reminder (' + dayLabel + '): Renew your ₹199/Monthly Kori Samaj India Premium membership before ' +
+      formatExpiryDisplay(new Date(expMs)) + ' to enjoy all premium features.';
+
+    st.renewalNotifications.unshift({
+      id: 'RN-' + Date.now(),
+      key: key,
+      memberId: currentMember.id,
+      memberName: currentMember.name,
+      mobile: currentMember.mobile,
+      dayLabel: dayLabel,
+      message: msg,
+      sentAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      channel: 'WhatsApp'
+    });
+    window.KsiStore.addLog('WHATSAPP_RENEWAL_REMINDER', dayLabel + ' reminder sent to ' + currentMember.id + ' (+91 ' + currentMember.mobile + ')', 'System');
+    window.KsiStore.persist();
+    if (window.KsiToast) {
+      window.KsiToast.show('📱 ' + msg, 'warning');
+    }
+  }
+
   function checkPremiumExpiry() {
     ensureAdminContactDefaults();
     var st = window.KsiStore.get();
     if (!st) return;
-    if (st.currentRole === 'Premium' && st.premiumExpiry) {
-      var exp = new Date(st.premiumExpiry);
-      if (!isNaN(exp.getTime()) && exp.getTime() < Date.now()) {
-        st.currentRole = 'Free';
-        st.premiumExpiry = null;
-        window.KsiStore.addLog('PREMIUM_EXPIRED', 'Auto-downgraded to Free Member after 1 month expiry', 'System');
-        window.KsiStore.persist();
+    if (st.currentRole === 'Premium' && (st.premiumExpiryAt || st.premiumExpiry)) {
+      var expMs = st.premiumExpiryAt ? Number(st.premiumExpiryAt) : new Date(st.premiumExpiry).getTime();
+      if (!isNaN(expMs)) {
+        if (Date.now() >= expMs) {
+          st.currentRole = 'Free';
+          st.premiumExpiry = null;
+          st.premiumExpiryAt = null;
+          var currentMember = (st.members || []).find(function (m) { return m.id === st.currentUserId; });
+          if (currentMember) currentMember.role = 'Free';
+          window.KsiStore.addLog('PREMIUM_EXPIRED', 'Auto-downgraded to Free Member at 12:00 AM after 30-day cycle', 'System');
+          window.KsiStore.persist();
+        } else {
+          checkRenewalReminders(st, expMs);
+        }
       }
     }
   }
@@ -53,10 +109,10 @@ window.KsiAuth = (function () {
     var st = window.KsiStore.get();
     if (!st) return;
     st.currentRole = role;
-    if (role === 'Premium' && !st.premiumExpiry) {
-      var d = new Date();
-      d.setMonth(d.getMonth() + 1);
-      st.premiumExpiry = d.toISOString().slice(0, 10);
+    if (role === 'Premium' && !st.premiumExpiryAt) {
+      var exp = compute30DayExpiry(new Date());
+      st.premiumExpiryAt = exp.getTime();
+      st.premiumExpiry = formatExpiryDisplay(exp);
     }
     if (role !== 'Admin' && st.activeTab === 'admin') {
       st.activeTab = 'home';
@@ -124,7 +180,7 @@ window.KsiAuth = (function () {
           '<span class="text-2xl">📱</span><span class="text-[11px] font-semibold text-rose-800 mt-1">UPI QR</span><span class="text-[10px] text-slate-500">' + esc(s.upiId) + '</span></div>';
 
     var html = '<div class="flex items-center justify-between mb-4">' +
-      '<h3 class="text-lg font-bold text-slate-900">Upgrade to Premium — ₹199/Monthly</h3>' +
+      '<h3 class="text-lg font-bold text-slate-900">Upgrade to Premium — ₹199 (30 Days)</h3>' +
       '<button type="button" onclick="window.KsiToast.closeModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>' +
       '</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">' +
@@ -138,7 +194,7 @@ window.KsiAuth = (function () {
           '<p><span class="text-slate-500">Bank:</span> <span class="font-semibold">' + esc(s.bankName) + '</span></p>' +
           '<p><span class="text-slate-500">Account No:</span> <span class="font-semibold">' + esc(s.accountNo) + '</span></p>' +
           '<p><span class="text-slate-500">IFSC:</span> <span class="font-semibold">' + esc(s.ifsc) + '</span></p>' +
-          '<p><span class="text-slate-500">Amount:</span> <span class="font-bold text-[#059669]">₹199 (1 Month Validity)</span></p>' +
+          '<p><span class="text-slate-500">Validity:</span> <span class="font-bold text-[#059669]">₹199 • 30 Days (ends 12:00 AM next day)</span></p>' +
           '<p class="text-[11px] text-emerald-700 pt-1">✓ Instant auto-approval on successful payment</p>' +
         '</div>' +
       '</div>' +
@@ -169,7 +225,6 @@ window.KsiAuth = (function () {
         var currentMember = st.members.find(function (m) { return m.id === st.currentUserId; }) || { id: st.currentUserId, name: 'Member' };
 
         if (isStuck) {
-          // Only stuck/unsuccessful/unreceived payments go to Admin Pending Approval
           st.payments.unshift({
             id: 'PAY-' + Date.now(),
             memberId: currentMember.id,
@@ -185,10 +240,8 @@ window.KsiAuth = (function () {
           window.KsiToast.closeModal();
           window.KsiToast.show('Sent to Admin (' + s.adminName + ') for verification.', 'warning');
         } else {
-          // Successful payment -> Automatically approved to Premium Member
-          var exp = new Date();
-          exp.setMonth(exp.getMonth() + 1);
-          var expStr = exp.toISOString().slice(0, 10);
+          var exp = compute30DayExpiry(new Date());
+          var expDisplay = formatExpiryDisplay(exp);
           st.payments.unshift({
             id: 'PAY-' + Date.now(),
             memberId: currentMember.id,
@@ -197,15 +250,17 @@ window.KsiAuth = (function () {
             utr: utr,
             status: 'Approved',
             date: new Date().toISOString().slice(0, 10),
-            expiry: expStr
+            expiry: expDisplay,
+            expiryAt: exp.getTime()
           });
           if (currentMember) currentMember.role = 'Premium';
           st.currentRole = 'Premium';
-          st.premiumExpiry = expStr;
-          window.KsiStore.addLog('AUTO_APPROVE_PREMIUM', 'Auto-approved ' + currentMember.id + ' (UTR ' + utr + ') until ' + expStr, 'System');
+          st.premiumExpiry = expDisplay;
+          st.premiumExpiryAt = exp.getTime();
+          window.KsiStore.addLog('AUTO_APPROVE_PREMIUM', 'Auto-approved ' + currentMember.id + ' (30 days, expires ' + expDisplay + ')', 'System');
           window.KsiStore.persist();
           window.KsiToast.closeModal();
-          window.KsiToast.show('Payment successful! You are now a Premium Member until ' + expStr, 'success');
+          window.KsiToast.show('Payment successful! Premium active for 30 days (until ' + expDisplay + ')', 'success');
         }
         if (window.KsiApp) window.KsiApp.renderAll();
       });
@@ -222,6 +277,8 @@ window.KsiAuth = (function () {
     requirePremium: requirePremium,
     showLockModal: showLockModal,
     openUpgradeModal: openUpgradeModal,
-    checkPremiumExpiry: checkPremiumExpiry
+    checkPremiumExpiry: checkPremiumExpiry,
+    compute30DayExpiry: compute30DayExpiry,
+    formatExpiryDisplay: formatExpiryDisplay
   };
 })();

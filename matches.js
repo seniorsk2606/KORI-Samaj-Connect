@@ -9,24 +9,7 @@ window.KsiMatches = (function () {
     var diff = Date.now() - b.getTime();
     return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
   }
-  function openPhotoViewer(src, isBlurred) {
-  if (!src) return;
-  if (isBlurred) {
-    window.KsiToast.show('Photo private hai. Interest bhejne ke baad dikhegi.', 'info');
-    return;
-  }
-  var viewer = document.getElementById('ksi-photo-viewer');
-  if (!viewer) {
-    viewer = document.createElement('div');
-    viewer.id = 'ksi-photo-viewer';
-    viewer.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;align-items:center;justify-content:center;padding:16px';
-    viewer.innerHTML = '<img id="ksi-photo-viewer-img" src="" style="max-width:92vw;max-height:88vh;border-radius:14px;object-fit:contain" /><div style="position:absolute;top:14px;right:18px;color:#fff;font-size:28px">✕</div>';
-    viewer.addEventListener('click', function () { viewer.style.display = 'none'; });
-    document.body.appendChild(viewer);
-  }
-  document.getElementById('ksi-photo-viewer-img').src = src;
-  viewer.style.display = 'flex';
-}
+
   function render() {
     var el = document.getElementById('tab-matches');
     if (!el) return;
@@ -37,6 +20,8 @@ window.KsiMatches = (function () {
 
     var candidates = (st.members || []).filter(function (m) {
       if (m.status === 'Hidden' && !isAdmin) return false;
+      // VCF/Bulk imported contacts stay out of Biodata until verified via WhatsApp OTP
+      if (m.biodataVerified === false) return false;
       if (m.maritalStatus !== 'Unmarried' && m.maritalStatus !== 'Divorced' && m.maritalStatus !== 'Widowed') return false;
       var age = calcAge(m.dob);
       if (appliedFilters.minAge && age < parseInt(appliedFilters.minAge, 10)) return false;
@@ -68,7 +53,7 @@ window.KsiMatches = (function () {
         var shouldBlur = m.blurPhoto && !accepted && !isAdmin && !isOwner;
         var initials = m.name.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
         var avatarHtml = m.photo
-          ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" onclick="window.KsiMatches.openPhotoViewer(this.src, ' + (shouldBlur ? 'true' : 'false') + ')" title="Photo bada dekhne ke liye click karein" class="w-24 h-24 rounded-2xl object-cover border border-rose-100 cursor-zoom-in ' + (shouldBlur ? 'ksi-blur-photo' : '') + '" />'
+          ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" class="w-16 h-16 rounded-2xl object-cover border border-rose-100 ' + (shouldBlur ? 'ksi-blur-photo' : '') + '" />'
           : '<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#881337] to-[#E11D48] text-white font-bold text-lg flex items-center justify-center shrink-0">' + esc(initials) + '</div>';
 
         // STRICT: Admin does NOT see Premium badge on members
@@ -219,10 +204,21 @@ window.KsiMatches = (function () {
     var me = st.members.find(function (m) { return m.id === targetId; }) || st.members[0];
     if (!me) return;
     var uploadedPhoto = me.photo || '';
+    var needsOtp = me.biodataVerified === false;
 
     var previewHtml = uploadedPhoto
       ? '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" class="w-16 h-16 rounded-2xl object-cover border border-rose-200" />'
       : '<div id="bd-photo-preview" class="w-16 h-16 rounded-2xl bg-rose-100 text-[#881337] font-bold flex items-center justify-center text-xs">No Photo</div>';
+
+    var otpSectionHtml = needsOtp
+      ? '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<span class="text-xs font-bold text-amber-900">WhatsApp OTP Verification Required to List in Biodata</span>' +
+            '<button type="button" id="bd-send-otp" class="px-3 py-1 rounded-lg bg-[#059669] text-white text-xs font-semibold">Send WhatsApp OTP</button>' +
+          '</div>' +
+          '<input id="bd-otp-input" maxlength="6" placeholder="Enter 6-digit WhatsApp OTP" class="w-full px-3 py-2 rounded-xl border border-amber-300 text-sm bg-white" />' +
+        '</div>'
+      : '';
 
     var html = '<div class="flex items-center justify-between mb-4">' +
       '<h3 class="text-lg font-bold text-slate-900">Edit Biodata & Profile (' + esc(me.id) + ')</h3>' +
@@ -248,15 +244,23 @@ window.KsiMatches = (function () {
           '<div><label class="block text-xs font-semibold mb-1">PIN Code</label><input id="bd-pin" maxlength="6" value="' + esc(me.pin || '') + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
         '</div>' +
         '<div><label class="block text-xs font-semibold mb-1">About / Bio</label><textarea id="bd-bio" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">' + esc(me.bio || '') + '</textarea></div>' +
+        otpSectionHtml +
         '<label class="flex items-center gap-2 text-xs font-medium text-slate-700"><input id="bd-blur" type="checkbox"' + (me.blurPhoto ? ' checked' : '') + ' /> ' + esc(window.KsiAuth.t('privacy_blur_label')) + '</label>' +
         '<div class="flex justify-end gap-2 pt-2">' +
           '<button type="button" onclick="window.KsiToast.closeModal()" class="px-4 py-2 text-sm rounded-xl border">Cancel</button>' +
-          '<button type="submit" class="ksi-btn-primary px-5 py-2 text-sm">Save Biodata</button>' +
+          '<button type="submit" class="ksi-btn-primary px-5 py-2 text-sm">Save & Verify Biodata</button>' +
         '</div>' +
       '</form>';
 
     window.KsiToast.openModal(html);
     document.getElementById('bd-ms').value = me.maritalStatus || 'Unmarried';
+    var sendOtpBtn = document.getElementById('bd-send-otp');
+    if (sendOtpBtn) {
+      sendOtpBtn.addEventListener('click', function () {
+        var otpCode = st.settings.otpLiveMode ? 'Sent via WhatsApp API' : ('Demo WhatsApp OTP: ' + (st.settings.demoOtp || '123456'));
+        window.KsiToast.show(otpCode + ' to +91 ' + me.mobile, 'info');
+      });
+    }
     document.getElementById('bd-photo').addEventListener('change', function (e) {
       var file = e.target.files[0];
       if (!file) return;
@@ -280,6 +284,16 @@ window.KsiMatches = (function () {
       e.preventDefault();
       var mob = document.getElementById('bd-mobile').value.replace(/\D/g, '');
       if (mob.length !== 10) { window.KsiToast.show('Valid 10-digit mobile required', 'error'); return; }
+      if (needsOtp) {
+        var enteredOtp = (document.getElementById('bd-otp-input').value || '').trim();
+        var expectedOtp = st.settings.demoOtp || '123456';
+        if (enteredOtp !== expectedOtp) {
+          window.KsiToast.show('Please enter valid WhatsApp OTP (' + expectedOtp + ')', 'error');
+          return;
+        }
+        me.biodataVerified = true;
+        me.status = 'Verified';
+      }
       me.name = document.getElementById('bd-name').value.trim();
       me.mobile = mob;
       me.gotra = document.getElementById('bd-gotra').value.trim();
@@ -291,20 +305,19 @@ window.KsiMatches = (function () {
       me.bio = document.getElementById('bd-bio').value.trim();
       me.blurPhoto = document.getElementById('bd-blur').checked;
       me.photo = uploadedPhoto;
-      window.KsiStore.addLog('EDIT_BIODATA', 'Updated biodata & profile for ' + me.id);
+      window.KsiStore.addLog('EDIT_BIODATA', 'Updated & verified biodata for ' + me.id);
       window.KsiStore.persist();
       window.KsiToast.closeModal();
-      window.KsiToast.show('Biodata & profile updated', 'success');
+      window.KsiToast.show('Biodata saved & verified', 'success');
       render();
     });
   }
 
   return {
-  render: render,
-  sendInterest: sendInterest,
-  openBiodataModal: openBiodataModal,
-  openPhotoViewer: openPhotoViewer,
-  toggleHide: toggleHide,
-  deleteProfile: deleteProfile
-};
+    render: render,
+    sendInterest: sendInterest,
+    openBiodataModal: openBiodataModal,
+    toggleHide: toggleHide,
+    deleteProfile: deleteProfile
+  };
 })();

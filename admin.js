@@ -13,8 +13,6 @@ window.KsiAdmin = (function () {
     var t = window.KsiAuth.t;
     var esc = window.KsiToast.escapeHtml;
 
-    // Pending Approval is ONLY needed for stuck, unsuccessful, or unreceived payments;
-    // normal successful payments auto-approve to Premium.
     var pendingOnly = st.payments.filter(function (p) {
       return p.status && p.status.indexOf('Pending') === 0;
     });
@@ -26,7 +24,7 @@ window.KsiAdmin = (function () {
       ? '<p class="text-xs text-slate-400">No stuck or unverified payments.</p>'
       : '<div class="space-y-2">' +
           (pendingOnly.length === 0
-            ? '<p class="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">✓ No stuck/unsuccessful payments pending. All successful payments auto-approve to Premium.</p>'
+            ? '<p class="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">✓ No stuck/unsuccessful payments pending. All successful payments auto-approve for 30 days (ending 12:00 AM next day).</p>'
             : pendingOnly.map(function (p) {
               return '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">' +
                 '<div><p class="font-bold text-slate-900">' + esc(p.memberName) + ' (' + esc(p.memberId) + ')</p>' +
@@ -41,7 +39,7 @@ window.KsiAdmin = (function () {
           recentApproved.slice(0, 5).map(function (p) {
             var badge = p.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
             return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">' +
-              '<div><span class="font-semibold text-slate-800">' + esc(p.memberName) + '</span> • UTR: <strong>' + esc(p.utr) + '</strong></div>' +
+              '<div><span class="font-semibold text-slate-800">' + esc(p.memberName) + '</span> • UTR: <strong>' + esc(p.utr) + '</strong>' + (p.expiry ? ' • Exp: ' + esc(p.expiry) : '') + '</div>' +
               '<div class="flex items-center gap-2">' +
                 '<span class="px-2 py-0.5 rounded-full font-bold ' + badge + '">' + esc(p.status) + '</span>' +
                 (p.status === 'Approved' ? '<button type="button" onclick="window.KsiAdmin.rejectPayment(\'' + esc(p.id) + '\')" class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-medium">Mark Unreceived</button>' : '') +
@@ -49,6 +47,16 @@ window.KsiAdmin = (function () {
             '</div>';
           }).join('') +
         '</div>';
+
+    var renewalList = st.renewalNotifications || [];
+    var renewalHtml = renewalList.length === 0
+      ? '<p class="text-xs text-slate-400">WhatsApp renewal reminders automatically trigger on the 3rd last day, 2nd last day, and last day before a member\'s 30-day expiry (12:00 AM).</p>'
+      : '<div class="space-y-2 max-h-48 overflow-y-auto">' + renewalList.slice(0, 15).map(function (r) {
+          return '<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs flex items-center justify-between gap-2">' +
+            '<div><strong>' + esc(r.memberName) + '</strong> (' + esc(r.dayLabel) + ') — ' + esc(r.message) + '</div>' +
+            '<span class="text-[11px] text-emerald-800 shrink-0">' + esc(r.sentAt) + '</span>' +
+          '</div>';
+        }).join('') + '</div>';
 
     var logsHtml = st.logs.slice(0, 25).map(function (lg) {
       return '<div class="py-1.5 border-b border-slate-100 flex items-start justify-between gap-2 text-xs">' +
@@ -117,11 +125,17 @@ window.KsiAdmin = (function () {
         '</div>' +
       '</div>' +
 
+      // WhatsApp Renewal Notifications Log (3rd last, 2nd last, Last day)
+      '<div class="ksi-card p-5">' +
+        '<h3 class="text-base font-bold text-[#881337] mb-2">📱 WhatsApp Premium Renewal Reminders (3rd Last, 2nd Last & Last Day)</h3>' +
+        renewalHtml +
+      '</div>' +
+
       // Approvals & Audit Logs
       '<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">' +
         '<div class="ksi-card p-5">' +
           '<h3 class="text-base font-bold text-[#881337]">' + esc(t('admin_approvals_title')) + '</h3>' +
-          '<p class="text-[11px] text-slate-500 mb-3">Only needed when payment is stuck, unsuccessful, or money not received. Successful payments auto-approve.</p>' +
+          '<p class="text-[11px] text-slate-500 mb-3">Only needed when payment is stuck, unsuccessful, or money not received. Successful payments auto-approve for 30 days.</p>' +
           approvalsHtml +
         '</div>' +
         '<div class="ksi-card p-5"><h3 class="text-base font-bold text-[#881337] mb-3">' + esc(t('admin_logs_title')) + '</h3><div class="max-h-64 overflow-y-auto">' + logsHtml + '</div></div>' +
@@ -191,16 +205,20 @@ window.KsiAdmin = (function () {
     var st = window.KsiStore.get();
     var p = st.payments.find(function (x) { return x.id === payId; });
     if (!p) return;
-    var exp = new Date();
-    exp.setMonth(exp.getMonth() + 1);
+    var exp = window.KsiAuth.compute30DayExpiry(p.date || new Date());
+    var expDisplay = window.KsiAuth.formatExpiryDisplay(exp);
     p.status = 'Approved';
-    p.expiry = exp.toISOString().slice(0, 10);
+    p.expiry = expDisplay;
+    p.expiryAt = exp.getTime();
     var m = st.members.find(function (x) { return x.id === p.memberId; });
     if (m) m.role = 'Premium';
-    if (p.memberId === st.currentUserId) st.premiumExpiry = p.expiry;
-    window.KsiStore.addLog('APPROVE_PREMIUM', 'Manually approved stuck payment for ' + p.memberId + ' until ' + p.expiry);
+    if (p.memberId === st.currentUserId) {
+      st.premiumExpiry = expDisplay;
+      st.premiumExpiryAt = exp.getTime();
+    }
+    window.KsiStore.addLog('APPROVE_PREMIUM', 'Approved stuck payment for ' + p.memberId + ' (30 days, expires ' + expDisplay + ')');
     window.KsiStore.persist();
-    window.KsiToast.show('Approved Premium for ' + p.memberName, 'success');
+    window.KsiToast.show('Approved Premium for ' + p.memberName + ' (until ' + expDisplay + ')', 'success');
     render();
   }
 
@@ -215,6 +233,7 @@ window.KsiAdmin = (function () {
     if (p.memberId === st.currentUserId && st.currentRole === 'Premium') {
       st.currentRole = 'Free';
       st.premiumExpiry = null;
+      st.premiumExpiryAt = null;
     }
     window.KsiStore.addLog('REJECT_PREMIUM', 'Marked payment ' + p.utr + ' as not received for ' + p.memberId);
     window.KsiStore.persist();
