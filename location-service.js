@@ -29,7 +29,9 @@ window.KsiLocation = (function () {
           Object.keys(districts).forEach(function (district) {
             var places = districts[district] || {};
             Object.keys(places).forEach(function (place) {
-              var pin = String(places[place]);
+              var _v = places[place];
+var pin = String(_v && typeof _v === 'object' ? (_v.pincode || _v.pin || _v.PIN || '') : _v).replace(/\D/g, '').slice(0, 6);
+if (pin.length !== 6) return;
               if (!PIN_REVERSE[pin]) PIN_REVERSE[pin] = [];
               PIN_REVERSE[pin].push({
                 pin: pin,
@@ -92,7 +94,8 @@ window.KsiLocation = (function () {
   // State + District + City select karne par Pincode nikalo
   function getPin(state, district, place) {
     if (!PIN_TREE || !PIN_TREE[state] || !PIN_TREE[state][district]) return '';
-    return String(PIN_TREE[state][district][place] || '');
+    var _v2 = PIN_TREE[state][district][place];
+return String(_v2 && typeof _v2 === 'object' ? (_v2.pincode || _v2.pin || _v2.PIN || '') : _v2).replace(/\D/g, '').slice(0, 6);
   }
 
   // Pincode daalo -> State / District / City / Gram auto-fill
