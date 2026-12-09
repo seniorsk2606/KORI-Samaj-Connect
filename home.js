@@ -34,6 +34,27 @@ window.KsiHome = (function () {
         '</div>'
       : '';
 
+    var newsListHtml = (st.news || []).length === 0
+      ? '<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500 text-center">No news or updates posted yet.</div>'
+      : st.news.map(function (n) {
+          var title = st.lang === 'hi' ? (n.titleHi || n.titleEn) : (n.titleEn || n.titleHi);
+          return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<h4 class="font-bold text-sm text-slate-900">' + esc(title) + '</h4>' +
+                '<span class="text-[11px] text-slate-400 shrink-0">' + esc(n.date) + '</span>' +
+              '</div>' +
+              '<p class="text-xs text-slate-600 mt-1">' + esc(n.body) + '</p>' +
+            '</div>' +
+            (isAdmin
+              ? '<div class="flex items-center gap-1.5 shrink-0">' +
+                  '<button type="button" onclick="window.KsiHome.openNewsModal(\'' + esc(n.id) + '\')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 hover:bg-slate-100">' + esc(t('edit')) + '</button>' +
+                  '<button type="button" onclick="window.KsiHome.deleteNews(\'' + esc(n.id) + '\')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-rose-100 text-[#E11D48] hover:bg-rose-200">' + esc(t('delete')) + '</button>' +
+                '</div>'
+              : '') +
+          '</div>';
+        }).join('');
+
     el.innerHTML = '<div class="space-y-5">' +
       // Hero Banner
       '<div class="ksi-header-gradient rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-5">' +
@@ -99,28 +120,88 @@ window.KsiHome = (function () {
           '<p class="text-sm sm:text-base font-semibold text-slate-800 mt-3 leading-relaxed">“' + esc(suvicharText) + '”</p>' +
         '</div>' +
         '<div class="ksi-card p-5 lg:col-span-2">' +
-          '<h3 class="text-base font-bold text-[#881337] mb-3">📰 ' + esc(t('news_title')) + '</h3>' +
-          '<div class="space-y-3">' +
-            st.news.map(function (n) {
-              var title = st.lang === 'hi' ? n.titleHi : n.titleEn;
-              return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-100">' +
-                '<div class="flex items-center justify-between gap-2">' +
-                  '<h4 class="font-bold text-sm text-slate-900">' + esc(title) + '</h4>' +
-                  '<span class="text-[11px] text-slate-400 shrink-0">' + esc(n.date) + '</span>' +
-                '</div>' +
-                '<p class="text-xs text-slate-600 mt-1">' + esc(n.body) + '</p>' +
-              '</div>';
-            }).join('') +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+            '<h3 class="text-base font-bold text-[#881337]">📰 ' + esc(t('news_title')) + '</h3>' +
+            (isAdmin
+              ? '<button type="button" onclick="window.KsiHome.openNewsModal()" class="ksi-btn-primary px-3.5 py-1.5 text-xs">+ Add News</button>'
+              : '') +
           '</div>' +
+          '<div class="space-y-3">' + newsListHtml + '</div>' +
         '</div>' +
       '</div>' +
 
-      // Reusable Leaders Component
+      // Reusable Leaders Component (includes Admin "+ Add Leader" button)
       '<div id="home-leaders-slot"></div>' +
     '</div>';
 
     window.KsiLeaders.renderInto('home-leaders-slot');
     bindEvents();
+  }
+
+  function openNewsModal(newsId) {
+    if (!window.KsiAuth.isAdmin()) return;
+    var st = window.KsiStore.get();
+    var esc = window.KsiToast.escapeHtml;
+    var existing = newsId ? (st.news || []).find(function (n) { return n.id === newsId; }) : null;
+
+    var html = '<div class="flex items-center justify-between mb-4">' +
+      '<h3 class="text-lg font-bold text-slate-900">' + (existing ? 'Edit News & Update' : 'Add News & Update') + '</h3>' +
+      '<button type="button" onclick="window.KsiToast.closeModal()" class="text-2xl text-slate-400">&times;</button>' +
+      '</div>' +
+      '<form id="home-news-form" class="space-y-3 text-sm">' +
+        '<div><label class="block text-xs font-semibold mb-1">Title (English) *</label>' +
+        '<input id="nw-title-en" required value="' + esc(existing ? existing.titleEn : '') + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
+        '<div><label class="block text-xs font-semibold mb-1">Title (Hindi)</label>' +
+        '<input id="nw-title-hi" value="' + esc(existing ? existing.titleHi : '') + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
+        '<div><label class="block text-xs font-semibold mb-1">Date *</label>' +
+        '<input id="nw-date" type="date" required value="' + esc(existing ? existing.date : new Date().toISOString().slice(0, 10)) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>' +
+        '<div><label class="block text-xs font-semibold mb-1">Details *</label>' +
+        '<textarea id="nw-body" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300">' + esc(existing ? existing.body : '') + '</textarea></div>' +
+        '<div class="flex justify-end gap-2 pt-2">' +
+          '<button type="button" onclick="window.KsiToast.closeModal()" class="px-4 py-2 rounded-xl border">Cancel</button>' +
+          '<button type="submit" class="ksi-btn-primary px-5 py-2">Save News</button>' +
+        '</div>' +
+      '</form>';
+
+    window.KsiToast.openModal(html);
+    document.getElementById('home-news-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var titleEn = document.getElementById('nw-title-en').value.trim();
+      var titleHi = document.getElementById('nw-title-hi').value.trim() || titleEn;
+      var date = document.getElementById('nw-date').value;
+      var body = document.getElementById('nw-body').value.trim();
+      if (existing) {
+        existing.titleEn = titleEn;
+        existing.titleHi = titleHi;
+        existing.date = date;
+        existing.body = body;
+        window.KsiStore.addLog('EDIT_NEWS', 'Updated news: ' + titleEn);
+      } else {
+        st.news.unshift({
+          id: 'NW-' + Date.now(),
+          date: date,
+          titleEn: titleEn,
+          titleHi: titleHi,
+          body: body
+        });
+        window.KsiStore.addLog('ADD_NEWS', 'Added news: ' + titleEn);
+      }
+      window.KsiStore.persist();
+      window.KsiToast.closeModal();
+      window.KsiToast.show('News saved', 'success');
+      render();
+    });
+  }
+
+  function deleteNews(newsId) {
+    if (!window.KsiAuth.isAdmin()) return;
+    var st = window.KsiStore.get();
+    var target = (st.news || []).find(function (n) { return n.id === newsId; });
+    st.news = (st.news || []).filter(function (n) { return n.id !== newsId; });
+    if (target) window.KsiStore.addLog('DELETE_NEWS', 'Deleted news: ' + target.titleEn);
+    window.KsiStore.persist();
+    window.KsiToast.show('News deleted', 'info');
+    render();
   }
 
   function bindEvents() {
@@ -174,5 +255,9 @@ window.KsiHome = (function () {
     });
   }
 
-  return { render: render };
+  return {
+    render: render,
+    openNewsModal: openNewsModal,
+    deleteNews: deleteNews
+  };
 })();
