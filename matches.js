@@ -9,7 +9,24 @@ window.KsiMatches = (function () {
     var diff = Date.now() - b.getTime();
     return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
   }
-
+  function openPhotoViewer(src, isBlurred) {
+  if (!src) return;
+  if (isBlurred) {
+    window.KsiToast.show('Photo private hai. Interest bhejne ke baad dikhegi.', 'info');
+    return;
+  }
+  var viewer = document.getElementById('ksi-photo-viewer');
+  if (!viewer) {
+    viewer = document.createElement('div');
+    viewer.id = 'ksi-photo-viewer';
+    viewer.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;align-items:center;justify-content:center;padding:16px';
+    viewer.innerHTML = '<img id="ksi-photo-viewer-img" src="" style="max-width:92vw;max-height:88vh;border-radius:14px;object-fit:contain" /><div style="position:absolute;top:14px;right:18px;color:#fff;font-size:28px">✕</div>';
+    viewer.addEventListener('click', function () { viewer.style.display = 'none'; });
+    document.body.appendChild(viewer);
+  }
+  document.getElementById('ksi-photo-viewer-img').src = src;
+  viewer.style.display = 'flex';
+}
   function render() {
     var el = document.getElementById('tab-matches');
     if (!el) return;
@@ -51,7 +68,7 @@ window.KsiMatches = (function () {
         var shouldBlur = m.blurPhoto && !accepted && !isAdmin && !isOwner;
         var initials = m.name.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
         var avatarHtml = m.photo
-          ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" class="w-16 h-16 rounded-2xl object-cover border border-rose-100 ' + (shouldBlur ? 'ksi-blur-photo' : '') + '" />'
+          ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" onclick="window.KsiMatches.openPhotoViewer(this.src, ' + (shouldBlur ? 'true' : 'false') + ')" title="Photo bada dekhne ke liye click karein" class="w-24 h-24 rounded-2xl object-cover border border-rose-100 cursor-zoom-in ' + (shouldBlur ? 'ksi-blur-photo' : '') + '" />'
           : '<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#881337] to-[#E11D48] text-white font-bold text-lg flex items-center justify-center shrink-0">' + esc(initials) + '</div>';
 
         // STRICT: Admin does NOT see Premium badge on members
@@ -283,10 +300,11 @@ window.KsiMatches = (function () {
   }
 
   return {
-    render: render,
-    sendInterest: sendInterest,
-    openBiodataModal: openBiodataModal,
-    toggleHide: toggleHide,
-    deleteProfile: deleteProfile
-  };
+  render: render,
+  sendInterest: sendInterest,
+  openBiodataModal: openBiodataModal,
+  openPhotoViewer: openPhotoViewer,
+  toggleHide: toggleHide,
+  deleteProfile: deleteProfile
+};
 })();
