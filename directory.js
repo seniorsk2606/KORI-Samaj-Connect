@@ -190,13 +190,19 @@ window.KsiDirectory = (function () {
     var m = st.members.find(function (x) { return x.id === id; });
     if (!m) return;
     var esc = window.KsiToast.escapeHtml;
-    var photoHtml = m.photo
-      ? '<img src="' + m.photo + '" alt="' + esc(m.name) + '" class="w-14 h-14 rounded-2xl object-cover border border-rose-200 shrink-0" />'
-      : '';
-    var html = '<div class="flex items-center justify-between mb-4">' +
-      '<div class="flex items-center gap-3">' + photoHtml +
-      '<div><h3 class="text-lg font-extrabold text-[#881337]">' + esc(m.name) + '</h3><p class="text-xs font-semibold text-slate-500">' + esc(m.id) + ' • ' + esc(m.status) + '</p></div></div>' +
-      '<button type="button" onclick="window.KsiToast.closeModal()" class="text-2xl text-slate-400">&times;</button>' +
+    var photoHtml = '<div style="text-align:center;margin-bottom:14px">' +
+  (m.photo
+    ? '<img src="' + m.photo + '" onclick="window.KsiMatches.openPhotoViewer(this.src, false)" title="Bada dekhne ke liye click karein" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid #a4133c;cursor:zoom-in;display:block;margin:0 auto" />'
+    : '<div style="width:150px;height:150px;border-radius:50%;background:#a4133c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;margin:0 auto">' + esc((m.name || '').slice(0, 1)) + '</div>') +
+  '<div style="font-size:20px;font-weight:800;color:#7a0c2e;margin-top:10px">' + esc(m.name) + '</div>' +
+  '<div style="font-size:13px;color:#666">' + esc(m.id || '') + ' • Verified</div>' +
+  '<div style="font-size:12px;color:#888;margin-top:2px">Photo par click karke bada dekhein</div>' +
+'</div>';
+    var html = '<div class="flex justify-end mb-1">' +
+  '<button type="button" onclick="window.KsiToast.closeModal()" class="text-2xl text-slate-400">&times;</button>' +
+  '</div>' +
+  photoHtml +
+  '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-rose-50/50 p-4 rounded-2xl border border-rose-100">' +
       '</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-rose-50/50 p-4 rounded-2xl border border-rose-100">' +
         '<p><strong>Mobile:</strong> ' + esc(window.KsiAuth.displayMobile(m.mobile)) + '</p>' +
