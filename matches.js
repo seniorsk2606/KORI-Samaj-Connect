@@ -20,8 +20,10 @@ window.KsiMatches = (function () {
 
     var candidates = (st.members || []).filter(function (m) {
       if (m.status === 'Hidden' && !isAdmin) return false;
-      // VCF/Bulk imported contacts stay out of Biodata until verified via WhatsApp OTP
-      if (m.biodataVerified === false) return false;
+      // VCF/Bulk imported contacts stay in Directory only until the individual updates & verifies biodata via WhatsApp OTP
+      if (m.biodataVerified === false || m.status === 'Details Pending' || m.status === 'Directory Only') return false;
+      if (m.importedFrom === 'vcf' || m.importedFrom === 'bulk') return false;
+      if (!(m.gotra || '').trim() || !(m.education || '').trim() || !(m.profession || '').trim()) return false;
       if (m.maritalStatus !== 'Unmarried' && m.maritalStatus !== 'Divorced' && m.maritalStatus !== 'Widowed') return false;
       var age = calcAge(m.dob);
       if (appliedFilters.minAge && age < parseInt(appliedFilters.minAge, 10)) return false;
@@ -204,7 +206,7 @@ window.KsiMatches = (function () {
     var me = st.members.find(function (m) { return m.id === targetId; }) || st.members[0];
     if (!me) return;
     var uploadedPhoto = me.photo || '';
-    var needsOtp = me.biodataVerified === false;
+    var needsOtp = (me.biodataVerified === false || me.status === 'Details Pending' || me.status === 'Directory Only' || me.importedFrom === 'vcf' || me.importedFrom === 'bulk');
 
     var previewHtml = uploadedPhoto
       ? '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" class="w-16 h-16 rounded-2xl object-cover border border-rose-200" />'
@@ -292,7 +294,12 @@ window.KsiMatches = (function () {
           return;
         }
         me.biodataVerified = true;
+        me.biodataUpdated = true;
         me.status = 'Verified';
+        delete me.importedFrom;
+      } else {
+        me.biodataVerified = true;
+        me.biodataUpdated = true;
       }
       me.name = document.getElementById('bd-name').value.trim();
       me.mobile = mob;

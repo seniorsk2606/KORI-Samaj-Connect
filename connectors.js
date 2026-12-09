@@ -61,7 +61,7 @@ window.KsiConnectors = (function () {
         id: newId, name: c.name, mobile: c.mobile, gender: 'Male', dob: c.dob || '1995-01-01',
         state: c.state || 'Uttar Pradesh', district: c.city || '', city: c.city || '', tahsil: c.city || '', gram: '', pin: c.pin || '',
         education: '', profession: c.profession || '', gotra: '', maritalStatus: 'Unmarried',
-        photo: '', status: 'Details Pending', biodataVerified: false, role: 'Free',
+        photo: '', status: 'Details Pending', biodataVerified: false, importedFrom: 'vcf', role: 'Free',
         createdAt: new Date().toISOString(), popular: 1, bio: '', blurPhoto: false
       });
       st.welcomeQueue.unshift({
@@ -306,7 +306,7 @@ window.KsiConnectors = (function () {
             id: newId, name: name, mobile: mob, gender: 'Male', dob: '1995-01-01',
             state: 'Uttar Pradesh', district: city, city: city, tahsil: city, gram: '', pin: '',
             education: '', profession: '', gotra: '', maritalStatus: 'Unmarried',
-            photo: '', status: 'Details Pending', biodataVerified: false, role: 'Free',
+            photo: '', status: 'Details Pending', biodataVerified: false, importedFrom: 'vcf', role: 'Free',
             createdAt: new Date().toISOString(), popular: 1, bio: '', blurPhoto: false
           });
           st.welcomeQueue.unshift({
