@@ -234,4 +234,108 @@ window.KsiMatches = (function () {
     st.members = st.members.filter(function (x) { return x.id !== id; });
     window.KsiStore.addLog('DELETE_BIODATA', 'Deleted profile ' + id);
     window.KsiStore.persist();
-    window.KsiToast.show('Profile ' + id + ' deleted',
+    window.KsiToast.show('Profile ' + id + ' deleted', 'info');
+    render();
+  }
+
+  function openBiodataModal(memberId) {
+    var st = window.KsiStore.get();
+    var esc = window.KsiToast.escapeHtml;
+    var targetId = memberId || st.currentUserId;
+    var me = st.members.find(function (m) { return m.id === targetId; }) || st.members[0];
+    if (!me) return;
+    var uploadedPhoto = me.photo || '';
+
+    // CORRECTION 2: Edit me preview bada - w-28 h-28 (112px) round DP
+    var previewHtml = uploadedPhoto
+      ? '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" onclick="window.KsiMatches.openPhotoViewer(\'' + uploadedPhoto.replace(/'/g, '') + '\', false)" title="Bada dekhne ke liye click karein" class="w-28 h-28 rounded-full object-cover border-[3px] border-rose-200 cursor-zoom-in shrink-0" />'
+      : '<div id="bd-photo-preview" class="w-28 h-28 rounded-full bg-rose-100 text-[#881337] font-bold flex items-center justify-center text-xs shrink-0">No Photo</div>';
+
+    var html = '<div class="flex items-center justify-between mb-4">' +
+      '<h3 class="text-lg font-bold text-slate-900">Edit Biodata & Profile (' + esc(me.id) + ')</h3>' +
+      '<button type="button" onclick="window.KsiToast.closeModal()" class="text-2xl text-slate-400">&times;</button>' +
+      '</div>' +
+      '<form id="ksi-biodata-form" class="space-y-3">' +
+        '<div class="flex items-center gap-3 p-3 rounded-xl bg-rose-50/60 border border-rose-100">' +
+          previewHtml +
+          '<div class="flex-1">' +
+            '<label class="block text-xs font-semibold mb-1">Upload Profile Photo</label>' +
+            '<input id="bd-photo" type="file" accept="image/*" class="w-full text-xs" />' +
+            '<p class="text-[11px] text-slate-500 mt-1">Clear face photo chunein. Photo par click karke bada dekh sakte hain.</p>' +
+          '</div>' +
+          (uploadedPhoto ? '<button type="button" id="bd-photo-remove" class="text-xs text-rose-700 font-semibold px-2 py-1 rounded-lg bg-white border border-rose-200">Remove</button>' : '') +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+          '<div><label class="block text-xs font-semibold mb-1">Full Name *</label><input id="bd-name" required value="' + esc(me.name) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
+          '<div><label class="block text-xs font-semibold mb-1">Mobile *</label><input id="bd-mobile" required maxlength="10" value="' + esc(me.mobile) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
+          '<div><label class="block text-xs font-semibold mb-1">Gotra *</label><input id="bd-gotra" required value="' + esc(me.gotra) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
+          '<div><label class="block text-xs font-semibold mb-1">Education *</label><input id="bd-edu" required value="' + esc(me.education) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
+          '<div><label class="block text-xs font-semibold mb-1">Profession *</label><input id="bd-prof" required value="' + esc(me.profession) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
+          '<div><label class="block text-xs font-semibold mb-1">Marital Status</label><select id="bd-ms" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"><option>Unmarried</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></div>' +
+          '<div><label class="block text-xs font-semibold mb-1">City</label><input id="bd-city" value="' + esc(me.city || '') + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
+          '<div><label class="block text-xs font-semibold mb-1">PIN Code</label><input id="bd-pin" maxlength="6" value="' + esc(me.pin || '') + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>' +
+        '</div>' +
+        '<div><label class="block text-xs font-semibold mb-1">About / Bio</label><textarea id="bd-bio" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">' + esc(me.bio || '') + '</textarea></div>' +
+        '<label class="flex items-center gap-2 text-xs font-medium text-slate-700"><input id="bd-blur" type="checkbox"' + (me.blurPhoto ? ' checked' : '') + ' /> ' + esc(window.KsiAuth.t('privacy_blur_label')) + '</label>' +
+        '<div class="flex justify-end gap-2 pt-2">' +
+          '<button type="button" onclick="window.KsiToast.closeModal()" class="px-4 py-2 text-sm rounded-xl border">Cancel</button>' +
+          '<button type="submit" class="ksi-btn-primary px-5 py-2 text-sm">Save Biodata</button>' +
+        '</div>' +
+      '</form>';
+
+    window.KsiToast.openModal(html);
+    document.getElementById('bd-ms').value = me.maritalStatus || 'Unmarried';
+    document.getElementById('bd-photo').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        // CORRECTION 3: Badi photo ko compress karke save karo
+        compressPhoto(ev.target.result, function (compressed) {
+          uploadedPhoto = compressed;
+          var prev = document.getElementById('bd-photo-preview');
+          if (prev) prev.outerHTML = '<img id="bd-photo-preview" src="' + uploadedPhoto + '" alt="Profile" onclick="window.KsiMatches.openPhotoViewer(\'' + uploadedPhoto.replace(/'/g, '') + '\', false)" title="Bada dekhne ke liye click karein" class="w-28 h-28 rounded-full object-cover border-[3px] border-rose-200 cursor-zoom-in shrink-0" />';
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+    var remBtn = document.getElementById('bd-photo-remove');
+    if (remBtn) {
+      remBtn.addEventListener('click', function () {
+        uploadedPhoto = '';
+        var prev = document.getElementById('bd-photo-preview');
+        if (prev) prev.outerHTML = '<div id="bd-photo-preview" class="w-28 h-28 rounded-full bg-rose-100 text-[#881337] font-bold flex items-center justify-center text-xs shrink-0">No Photo</div>';
+      });
+    }
+    document.getElementById('ksi-biodata-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var mob = document.getElementById('bd-mobile').value.replace(/\D/g, '');
+      if (mob.length !== 10) { window.KsiToast.show('Valid 10-digit mobile required', 'error'); return; }
+      me.name = document.getElementById('bd-name').value.trim();
+      me.mobile = mob;
+      me.gotra = document.getElementById('bd-gotra').value.trim();
+      me.education = document.getElementById('bd-edu').value.trim();
+      me.profession = document.getElementById('bd-prof').value.trim();
+      me.maritalStatus = document.getElementById('bd-ms').value;
+      me.city = document.getElementById('bd-city').value.trim();
+      me.pin = document.getElementById('bd-pin').value.trim();
+      me.bio = document.getElementById('bd-bio').value.trim();
+      me.blurPhoto = document.getElementById('bd-blur').checked;
+      me.photo = uploadedPhoto;
+      window.KsiStore.addLog('EDIT_BIODATA', 'Updated biodata & profile for ' + me.id);
+      window.KsiStore.persist();
+      window.KsiToast.closeModal();
+      window.KsiToast.show('Biodata & profile updated', 'success');
+      render();
+    });
+  }
+
+  return {
+    render: render,
+    sendInterest: sendInterest,
+    openBiodataModal: openBiodataModal,
+    openPhotoViewer: openPhotoViewer,
+    toggleHide: toggleHide,
+    deleteProfile: deleteProfile
+  };
+})();
