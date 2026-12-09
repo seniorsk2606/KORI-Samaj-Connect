@@ -124,6 +124,22 @@ window.KsiConnectors = (function () {
     render();
   }
 
+  function deleteAllQueue() {
+    var st = window.KsiStore.get();
+    var queueIds = (st.welcomeQueue || []).map(function (x) { return x.id; });
+    var count = queueIds.length;
+    if (count === 0) return;
+    st.welcomeQueue = [];
+    st.welcomeQueuePaused = false;
+    st.members = (st.members || []).filter(function (m) {
+      return !(queueIds.indexOf(m.id) !== -1 && m.biodataVerified === false);
+    });
+    window.KsiStore.addLog('DELETE_ALL_QUEUE', 'Deleted all ' + count + ' contacts from +2 Hr Welcome Queue');
+    window.KsiStore.persist();
+    window.KsiToast.show('Deleted all ' + count + ' contacts from +2 Hr Welcome Queue', 'info');
+    render();
+  }
+
   function render() {
     var el = document.getElementById('tab-connectors');
     if (!el) return;
@@ -217,9 +233,12 @@ window.KsiConnectors = (function () {
         '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
           '<h3 class="text-base font-bold text-[#881337]">⏱️ ' + esc(t('connectors_welcome_q')) + ' (' + st.welcomeQueue.length + ')</h3>' +
           (st.welcomeQueue.length > 0
-            ? '<button type="button" onclick="window.KsiConnectors.togglePauseAll()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ' + (allPaused ? 'ksi-btn-success' : 'bg-amber-400 text-slate-900 hover:bg-amber-500') + '">' +
-                (allPaused ? '▶️ Resume All Welcome' : '⏸️ Pause All Welcome') +
-              '</button>'
+            ? '<div class="flex flex-wrap items-center gap-2">' +
+                '<button type="button" onclick="window.KsiConnectors.togglePauseAll()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ' + (allPaused ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-400 text-slate-900 hover:bg-amber-500') + '">' +
+                  (allPaused ? '▶️ Resume All Welcome' : '⏸️ Pause All Welcome') +
+                '</button>' +
+                '<button type="button" onclick="window.KsiConnectors.deleteAllQueue()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white hover:bg-red-700 transition">🗑️ Delete All</button>' +
+              '</div>'
             : '') +
         '</div>' +
         queueHtml +
@@ -330,6 +349,7 @@ window.KsiConnectors = (function () {
     cancelVcfUpload: cancelVcfUpload,
     togglePauseAll: togglePauseAll,
     togglePauseItem: togglePauseItem,
-    removeQueueItem: removeQueueItem
+    removeQueueItem: removeQueueItem,
+    deleteAllQueue: deleteAllQueue
   };
 })();
