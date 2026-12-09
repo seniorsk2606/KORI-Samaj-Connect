@@ -196,8 +196,7 @@ window.KsiDirectory = (function () {
     : '<div style="width:150px;height:150px;border-radius:50%;background:#a4133c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;margin:0 auto">' + esc((m.name || '').slice(0, 1)) + '</div>') +
   '<div style="font-size:20px;font-weight:800;color:#7a0c2e;margin-top:10px">' + esc(m.name) + '</div>' +
   '<div style="font-size:13px;color:#666">' + esc(m.id || '') + ' • Verified</div>' +
-  '<div style="font-size:12px;color:#888;margin-top:2px">Photo par click karke bada dekhein</div>' +
-'</div>';
+  '</div>';
     var html = '<div class="flex justify-end mb-1">' +
   '<button type="button" onclick="window.KsiToast.closeModal()" class="text-2xl text-slate-400">&times;</button>' +
   '</div>' +
